@@ -1,0 +1,100 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-hand: 'Caveat', cursive;
+}
+
+:root {
+  --u: min(1vw, 1.7778vh);
+  --c-text: #f3ecdd;
+  --c-accent: #e58f65;
+  --c-light: #d9b77e;
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #0a0c12;
+  color: var(--c-text);
+  font-family: var(--font-sans);
+  overscroll-behavior-y: none;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* utility: size in layout units */
+.u-mt-1 { margin-top: calc(var(--u) * 1); }
+
+/* ken burns for poster fallback */
+@keyframes kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.06); }
+}
+
+/* film grain jitter ~12 steps/sec */
+@keyframes grain-jitter {
+  0% { background-position: 0 0; }
+  8% { background-position: -40px 30px; }
+  16% { background-position: 30px -50px; }
+  25% { background-position: -60px -20px; }
+  33% { background-position: 50px 40px; }
+  41% { background-position: -30px 60px; }
+  50% { background-position: 60px -30px; }
+  58% { background-position: -50px -60px; }
+  66% { background-position: 20px 50px; }
+  75% { background-position: -20px -40px; }
+  83% { background-position: 40px 20px; }
+  91% { background-position: -70px 10px; }
+  100% { background-position: 0 0; }
+}
+
+/* tunnel light strips */
+@keyframes tunnel-strip {
+  from { transform: translateX(-100%); opacity: 0; }
+  15% { opacity: 1; }
+  to { transform: translateX(100vw); opacity: 0; }
+}
+
+/* skill tag pop */
+@keyframes tag-pop {
+  from { opacity: 0; transform: translateY(8px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* focus visibility */
+:focus-visible {
+  outline: 2px solid var(--c-accent, #e58f65);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
