@@ -21,3 +21,4 @@ public/media/photos/memories/*
 debug-shots/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
+Screenshot*.png
