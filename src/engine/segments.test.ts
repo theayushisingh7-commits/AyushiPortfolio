@@ -1,20 +1,30 @@
 import { describe, it, expect } from 'vitest';
 import { buildLayout, getSegmentAt, scenePhase } from './segments';
-import { SCENES } from '@/config/scenes.config';
+import { SCENES, INTRO_VH, TRANSITION_VH } from '@/config/scenes.config';
 
 const VH = 800;
 const layout = buildLayout(VH);
+const introLen = INTRO_VH * VH;
+const transLen = TRANSITION_VH * VH;
+const base = introLen + transLen; // scene 0 starts after intro + intro transition
 const sceneLen = (i: number) => SCENES[i].scrollLengthVh * VH;
-const transLen = 100 * VH;
 
 describe('buildLayout', () => {
-  it('creates 7 scenes and 6 transitions', () => {
+  it('creates 7 scenes and 6 scene transitions', () => {
     expect(layout.sceneStart).toHaveLength(7);
     expect(layout.transitionStart).toHaveLength(6);
   });
 
-  it('total height is 2700vh', () => {
-    expect(layout.totalHeightPx).toBe(2700 * VH);
+  it('total height is intro + transitions + scenes', () => {
+    expect(layout.totalHeightPx).toBe(
+      (INTRO_VH + TRANSITION_VH + 7 * 300 + 6 * TRANSITION_VH) * VH,
+    );
+  });
+
+  it('scene 0 starts after intro + intro transition', () => {
+    expect(layout.sceneStart[0]).toBe(base);
+    expect(layout.introLenPx).toBe(introLen);
+    expect(layout.introTransitionStart).toBe(introLen);
   });
 
   it('scene i starts right after previous transition', () => {
@@ -27,24 +37,44 @@ describe('buildLayout', () => {
 });
 
 describe('getSegmentAt', () => {
-  it('start of scroll is scene 0 progress 0', () => {
-    expect(getSegmentAt(0, layout)).toEqual({ type: 'scene', index: 0, progress: 0 });
+  it('start of scroll is the intro', () => {
+    expect(getSegmentAt(0, layout)).toEqual({ type: 'intro', progress: 0 });
+  });
+
+  it('middle of intro', () => {
+    expect(getSegmentAt(introLen / 2, layout)).toEqual({
+      type: 'intro',
+      progress: 0.5,
+    });
+  });
+
+  it('intro -> home transition is index -1', () => {
+    const y = introLen + transLen / 2;
+    expect(getSegmentAt(y, layout)).toEqual({
+      type: 'transition',
+      index: -1,
+      progress: 0.5,
+    });
+  });
+
+  it('scene 0 starts right after the intro transition', () => {
+    expect(getSegmentAt(base, layout)).toEqual({ type: 'scene', index: 0, progress: 0 });
   });
 
   it('middle of first scene', () => {
-    const y = sceneLen(0) / 2;
+    const y = base + sceneLen(0) / 2;
     expect(getSegmentAt(y, layout)).toEqual({ type: 'scene', index: 0, progress: 0.5 });
   });
 
   it('end of first scene -> start of transition 0', () => {
-    const y = sceneLen(0);
+    const y = base + sceneLen(0);
     expect(getSegmentAt(y, layout)).toEqual({ type: 'transition', index: 0, progress: 0 });
   });
 
   it('mid transition 0 -> scene 1 after it', () => {
-    const y = sceneLen(0) + transLen / 2;
+    const y = base + sceneLen(0) + transLen / 2;
     expect(getSegmentAt(y, layout)).toEqual({ type: 'transition', index: 0, progress: 0.5 });
-    const y2 = sceneLen(0) + transLen + sceneLen(1) / 2;
+    const y2 = base + sceneLen(0) + transLen + sceneLen(1) / 2;
     expect(getSegmentAt(y2, layout)).toEqual({ type: 'scene', index: 1, progress: 0.5 });
   });
 
@@ -53,8 +83,8 @@ describe('getSegmentAt', () => {
     expect(seg).toEqual({ type: 'scene', index: 6, progress: 1 });
   });
 
-  it('negative scroll clamps to scene 0', () => {
-    expect(getSegmentAt(-100, layout)).toEqual({ type: 'scene', index: 0, progress: 0 });
+  it('negative scroll clamps to intro', () => {
+    expect(getSegmentAt(-100, layout)).toEqual({ type: 'intro', progress: 0 });
   });
 
   it('works at every scene boundary', () => {

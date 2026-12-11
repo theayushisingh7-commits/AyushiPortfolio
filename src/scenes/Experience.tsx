@@ -3,12 +3,25 @@ import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
 import { progressRef } from './progressRef';
 import { experience, type ExperienceItem } from '@/config/content';
+import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 3;
+const N = experience.length;
+/** filmstrip position (in "stop" units) for a given scene progress */
+const START = 0.14;
+const END = 0.82;
+const STEP_VW = 36; // card 34vw + 2vw gap
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+const smooth = (t: number) => {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+};
 
 /**
- * Station board cards. Scroll progress selects the active station: cards
- * slide in from right, previous ones shrink into chips along the bottom.
+ * Experience as a horizontal filmstrip: the stops slide past like stations
+ * outside a train window. Scroll progress glides the strip; the centered
+ * card is the "current stop" and neighbours recede.
  */
 export function Experience() {
   const innerRef = useSceneTimeline(SCENE_INDEX, (tl, root) => {
@@ -18,99 +31,83 @@ export function Experience() {
       { opacity: 0, y: 40 },
       { opacity: 1, y: 0, duration: 0.16, ease: 'power3.out' },
       0.03,
+    ).fromTo(
+      q('[data-el="sub"]'),
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+      0.22,
     );
-    // cards staggered entrance; scroll then "selects" via a separate rAF below
-    const cards = root.querySelectorAll<HTMLElement>('[data-station]');
-    cards.forEach((card, i) => {
-      tl.fromTo(
-        card,
-        { opacity: 0, x: 120 },
-        { opacity: 1, x: 0, duration: 0.14, ease: 'power3.out' },
-        0.15 + i * 0.12,
-      );
-    });
   });
 
-  // scroll-selected active station: drive card positions from progress
-  useSceneActiveDriver(SCENE_INDEX, innerRef);
+  useFilmstripDriver(SCENE_INDEX, innerRef);
 
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[5%] top-[10%]">
-          <h2
-            data-el="heading"
-            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
-            style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
+        <SceneHeading
+          eyebrow="Station 04 — Forest Canopy"
+          title="Experience"
+          sub="Seasoned stops — internships, ambassadorships and a degree still in progress"
+          accent="every stop taught me something new"
+          top="9%"
+        />
+
+        {/* filmstrip viewport */}
+        <div className="pointer-events-none absolute bottom-[6%] left-[8%] right-[8%] top-[43%] overflow-hidden">
+          {/* edge fades */}
+          <div
+            className="absolute inset-y-0 left-0 z-10 w-[12%]"
+            style={{ background: 'linear-gradient(90deg, rgba(6,8,6,0.85), transparent)' }}
+          />
+          <div
+            className="absolute inset-y-0 right-0 z-10 w-[12%]"
+            style={{ background: 'linear-gradient(270deg, rgba(6,8,6,0.85), transparent)' }}
+          />
+
+          <div data-strip className="flex h-full items-center gap-[2vw] will-change-transform"
+            style={{ paddingLeft: 'calc(50vw - 17vw)', paddingRight: 'calc(50vw - 17vw)' }}
           >
-            Experience
-          </h2>
-        </div>
-
-        <div className="absolute right-[5%] top-[18%] flex w-[46%] flex-col gap-[calc(var(--u)*1.5)]">
-          {experience.map((item, i) => (
-            <StationCard key={item.company + item.start} item={item} index={i} />
-          ))}
-        </div>
-
-        {/* timeline chips */}
-        <div className="absolute bottom-[8%] left-1/2 flex -translate-x-1/2 gap-2" data-chips>
-          {experience.map((item, i) => (
-            <span
-              key={i}
-              data-chip={i}
-              className="rounded-full border px-4 py-1.5 font-mono text-[11px] uppercase tracking-widest transition-all duration-300"
-              style={{
-                borderColor: 'rgba(255,255,255,0.2)',
-                background: 'rgba(255,255,255,0.06)',
-                backdropFilter: 'blur(10px)',
-              }}
-            >
-              {item.company}
-            </span>
-          ))}
+            {experience.map((item, i) => (
+              <StationCard key={item.company + item.start} item={item} index={i} />
+            ))}
+          </div>
         </div>
       </div>
     </SceneShell>
   );
 }
 
-function useSceneActiveDriver(index: number, rootRef: React.RefObject<HTMLDivElement | null>) {
+/** Drives the filmstrip position + per-card depth from scroll progress. */
+function useFilmstripDriver(index: number, rootRef: React.RefObject<HTMLDivElement | null>) {
   const raf = useRef(0);
   useEffect(() => {
     const tick = () => {
       raf.current = requestAnimationFrame(tick);
-      const p = progressRef.get(index) ?? 0;
+      const p = progressRef.get(index);
       const root = rootRef.current;
-      if (!root) return;
-      const n = experience.length;
-      // active index sweeps 0..n-1 across dwell (15%..85%)
-      const dwell = Math.min(0.999, Math.max(0, (p - 0.15) / 0.7));
-      const active = Math.min(n - 1, Math.floor(dwell * n));
-      const cards = root.querySelectorAll<HTMLElement>('[data-station]');
-      const chips = root.querySelectorAll<HTMLElement>('[data-chip]');
+      if (p === undefined || !root) return;
+
+      const strip = root.querySelector<HTMLElement>('[data-strip]');
+      if (!strip) return;
+      const cards = strip.querySelectorAll<HTMLElement>('[data-station]');
+
+      // continuous "current stop" position 0..N-1
+      const head = smooth(clamp01((p - START) / (END - START))) * (N - 1);
+      strip.style.transform = `translateX(${-head * STEP_VW}vw)`;
+
       cards.forEach((card, i) => {
-        const rel = i - active;
-        let x = 0;
-        let scale = 1;
-        let opacity = 1;
-        if (rel > 0) {
-          x = rel * 60; // upcoming cards to the right
-          opacity = Math.max(0.15, 1 - rel * 0.3);
-        } else if (rel < 0) {
-          x = rel * 30; // past cards drift left, shrink
-          scale = Math.max(0.55, 1 + rel * 0.12);
-          opacity = Math.max(0.25, 1 + rel * 0.25);
-        }
-        card.style.transform = `translateX(${x}%) scale(${scale})`;
-        card.style.opacity = String(opacity);
-        card.style.zIndex = String(10 + (rel === 0 ? 5 : -Math.abs(rel)));
-      });
-      chips.forEach((chip, i) => {
-        const on = i === active;
-        chip.style.background = on ? 'var(--c-accent, #E8A24A)' : 'rgba(255,255,255,0.06)';
-        chip.style.color = on ? '#1a120c' : 'rgba(255,255,255,0.75)';
-        chip.style.borderColor = on ? 'transparent' : 'rgba(255,255,255,0.2)';
+        const dist = Math.abs(i - head);
+        const scale = 1 - Math.min(0.18, dist * 0.07);
+        const opacity = clamp01(1 - dist * 0.3);
+        card.style.transform = `scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round(20 - dist * 4));
+        card.style.borderColor =
+          dist < 0.5 ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.14)';
+        card.style.boxShadow =
+          dist < 0.5
+            ? '0 20px 60px rgba(0,0,0,0.6), 0 0 40px rgba(255,220,160,0.1)'
+            : '0 12px 40px rgba(0,0,0,0.4)';
       });
     };
     raf.current = requestAnimationFrame(tick);
@@ -122,34 +119,35 @@ function StationCard({ item, index }: { item: ExperienceItem; index: number }) {
   return (
     <article
       data-station={index}
-      className="rounded-2xl border p-6 backdrop-blur-xl transition-transform duration-200 will-change-transform"
+      className="h-full w-[34vw] shrink-0 overflow-hidden rounded-2xl border p-6 backdrop-blur-xl will-change-transform"
       style={{
-        borderColor: 'rgba(255,255,255,0.16)',
-        background: 'rgba(8,14,10,0.55)',
+        borderColor: 'rgba(255,255,255,0.14)',
+        background: 'rgba(8,14,10,0.6)',
         backdropFilter: 'blur(16px)',
-        boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
-        transformOrigin: 'right center',
+        boxShadow: '0 12px 40px rgba(0,0,0,0.4)',
       }}
     >
-      <div className="flex items-baseline justify-between gap-4">
-        <h3 className="font-display text-3d text-2xl">{item.role}</h3>
-        <span className="font-mono text-xs uppercase tracking-widest opacity-70">
+      <div className="flex items-baseline justify-between gap-3">
+        <h3 className="font-display text-3d min-w-0 break-words text-2xl">{item.role}</h3>
+        <span className="shrink-0 rounded-full border px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest"
+          style={{ borderColor: 'rgba(255,255,255,0.2)', color: 'var(--c-accent)' }}
+        >
           {item.start} — {item.end}
         </span>
       </div>
-      <p className="mt-1 text-sm font-medium" style={{ color: 'var(--c-accent)' }}>
+      <p className="mt-1.5 text-sm font-medium" style={{ color: 'var(--c-accent)' }}>
         {item.company}
         {item.location ? <span className="opacity-70"> · {item.location}</span> : null}
       </p>
-      <ul className="mt-3 space-y-1.5 text-sm opacity-85">
+      <ul className="mt-4 space-y-2 text-sm opacity-85">
         {item.bullets.map((b) => (
-          <li key={b} className="flex gap-2">
+          <li key={b} className="flex gap-2 break-words">
             <span style={{ color: 'var(--c-accent)' }}>—</span>
             {b}
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex flex-wrap gap-1.5">
+      <div className="mt-5 flex flex-wrap gap-1.5">
         {item.tech.map((t) => (
           <span
             key={t}

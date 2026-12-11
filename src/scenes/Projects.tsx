@@ -3,6 +3,7 @@ import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
 import { projects, type Project } from '@/config/content';
 import { Modal } from '@/ui/Modal';
+import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 4;
 const FILTERS = ['All', 'Data', 'Web', 'ML'] as const;
@@ -19,10 +20,15 @@ export function Projects() {
       { opacity: 1, y: 0, duration: 0.16, ease: 'power3.out' },
       0.03,
     ).fromTo(
+      q('[data-el="sub"]'),
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+      0.2,
+    ).fromTo(
       q('[data-el="filters"]'),
       { opacity: 0, y: 16 },
       { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' },
-      0.12,
+      0.26,
     );
     root.querySelectorAll<HTMLElement>('[data-ticket]').forEach((t, i) => {
       tl.fromTo(
@@ -39,15 +45,13 @@ export function Projects() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[5%] top-[10%]">
-          <h2
-            data-el="heading"
-            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
-            style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
-          >
-            Projects
-          </h2>
-        </div>
+        <SceneHeading
+          eyebrow="Station 05 — Desert Dunes"
+          title="Projects"
+          sub="Three small machines I designed, built and shipped with my own hands"
+          accent="small machines, big curiosities"
+          top="9%"
+        />
 
         <div data-el="filters" className="absolute right-[5%] top-[12%] flex gap-2">
           {FILTERS.map((f) => (
@@ -67,7 +71,7 @@ export function Projects() {
           ))}
         </div>
 
-        <div className="absolute bottom-[10%] left-[5%] flex max-w-[60%] flex-wrap gap-[calc(var(--u)*2)]">
+        <div className="absolute bottom-[6%] left-[10%] right-[5%] top-[36%] grid grid-cols-3 gap-[calc(var(--u)*2)]">
           {visible.map((p, i) => (
             <TicketCard key={p.id} project={p} index={i} onOpen={() => setOpen(p)} />
           ))}
@@ -114,7 +118,7 @@ function TicketCard({
       ref={ref}
       data-ticket={index}
       onClick={onOpen}
-      className="group relative w-[300px] rounded-xl text-left transition-transform duration-200 will-change-transform"
+      className="group relative h-full w-full overflow-hidden rounded-xl text-left transition-transform duration-200 will-change-transform"
       style={{
         background: 'linear-gradient(160deg, #f2e4c4, #dcc79c)',
         color: '#3b2a2a',
@@ -140,8 +144,8 @@ function TicketCard({
           {project.category}
         </p>
       </div>
-      <h3 className="font-display text-3d mt-1 text-xl">{project.title}</h3>
-      <p className="mt-1 text-sm leading-snug opacity-80">{project.summary}</p>
+      <h3 className="font-display text-3d mt-1 break-words text-xl">{project.title}</h3>
+      <p className="mt-1 break-words text-sm leading-snug opacity-80">{project.summary}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {project.tech.slice(0, 3).map((t) => (
           <span

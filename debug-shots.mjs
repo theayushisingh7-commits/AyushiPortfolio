@@ -23,23 +23,30 @@ const board = page.getByText('Board the Train');
 console.log('board visible:', await board.isVisible().catch(() => false));
 console.log('board enabled:', await board.isEnabled().catch(() => false));
 await board.click().catch((e) => console.log('click fail', e.message));
-await page.waitForTimeout(2500);
-await page.screenshot({ path: 'debug-shots/2-home.png' });
+await page.waitForTimeout(1200);
+await page.screenshot({ path: 'debug-shots/2a-intro-early.png' });
+await page.waitForTimeout(1800);
+await page.screenshot({ path: 'debug-shots/2b-intro-board.png' });
 
-// scroll through scenes
-const vh = 900;
+// layout (vh): intro 170 + trans 100, then 7x300 scenes + 6x100 transitions
+// scene starts (vh): home 270, about 670, skills 1070, experience 1470,
+// projects 1870, memories 2270, contact 2670 — mid-scene = +150vh
+const vh = 900 / 100;
 const stops = [
-  ['home-mid', 1.5 * vh],
-  ['about', 3.6 * vh],
-  ['skills', 6.6 * vh],
-  ['experience', 9.6 * vh],
-  ['projects', 12.6 * vh],
-  ['memories', 15.6 * vh],
-  ['contact', 18.6 * vh],
+  ['intro-mid', 85 * vh],
+  ['intro-late', 255 * vh], // inside intro->home transition
+  ['home-mid', 420 * vh],
+  ['home-late', 500 * vh],
+  ['about', 820 * vh],
+  ['skills', 1220 * vh],
+  ['experience', 1620 * vh],
+  ['projects', 2020 * vh],
+  ['memories', 2420 * vh],
+  ['contact', 2820 * vh],
 ];
 for (const [name, y] of stops) {
-  await page.evaluate((yy) => window.scrollTo(0, yy), y);
-  await page.waitForTimeout(1200);
+  await page.evaluate((yy) => window.__scrollEngine?.scrollToProgress(yy) ?? window.scrollTo(0, yy), y);
+  await page.waitForTimeout(1400);
   await page.screenshot({ path: `debug-shots/scene-${name}.png` });
 }
 

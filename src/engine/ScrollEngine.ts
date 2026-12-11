@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useJourneyStore } from '@/state/useJourneyStore';
 import { buildLayout, getSegmentAt } from './segments';
+import { SCENES } from '@/config/scenes.config';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -55,20 +56,27 @@ export function createScrollEngine(): ScrollEngineHandle {
 
     const seg = getSegmentAt(scroll, layout);
     const st = store.getState();
+
+    // intro segment borrows scene 0's identity for UI purposes
+    const sceneIndex = seg.type === 'intro' ? 0 : Math.max(0, seg.index);
     const sceneProgress = seg.type === 'scene' ? seg.progress : seg.type === 'transition' ? 1 : 0;
     const globalProgress = layout.totalHeightPx > 0 ? Math.min(1, scroll / layout.totalHeightPx) : 0;
 
-    // during a transition, keep reporting the *destination-adjacent* progress for
-    // content fade: scene index is the scene being left during a transition.
-    const sceneIndex = seg.type === 'transition' ? seg.index : seg.index;
     const phase: 'scene' | 'transition' | 'fast-travel' =
       st.fastTravelTarget !== null ? 'fast-travel' : seg.type === 'transition' ? 'transition' : 'scene';
+
+    // which two videos should be mounted? anchor -2 = intro, -1 = intro->home
+    // transition, otherwise the scene index (scene and its outgoing transition
+    // share the same pair so nothing remounts mid-transition).
+    const anchor = seg.type === 'intro' ? -2 : seg.index;
+    const videoFrom = anchor < 0 ? 'station' : SCENES[anchor].id;
+    const videoTo = anchor < 0 ? SCENES[0].id : SCENES[Math.min(anchor + 1, SCENES.length - 1)].id;
 
     const prev = st.segment;
     const segChanged =
       !prev ||
       prev.type !== seg.type ||
-      prev.index !== seg.index ||
+      (prev.type !== 'intro' && seg.type !== 'intro' && prev.index !== seg.index) ||
       Math.abs(prev.progress - seg.progress) > 0.0005;
 
     if (
@@ -76,6 +84,8 @@ export function createScrollEngine(): ScrollEngineHandle {
       Math.abs(st.sceneProgress - sceneProgress) > 0.0005 ||
       Math.abs(st.globalProgress - globalProgress) > 0.0005 ||
       st.phase !== phase ||
+      st.videoFrom !== videoFrom ||
+      st.videoTo !== videoTo ||
       segChanged
     ) {
       store.setState({
@@ -84,6 +94,8 @@ export function createScrollEngine(): ScrollEngineHandle {
         globalProgress,
         phase: st.booted ? phase : 'loading',
         segment: seg,
+        videoFrom,
+        videoTo,
       });
     }
     if (Math.abs(st.scrollVelocity - avg) > 0.00001) {

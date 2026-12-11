@@ -4,6 +4,7 @@ import { SceneShell } from './SceneShell';
 import { profile } from '@/config/content';
 import { audio } from '@/audio/AudioManager';
 import { Github, Linkedin, Mail, Download } from 'lucide-react';
+import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 6;
 const FORM_KEY = import.meta.env.VITE_WEB3FORMS_KEY as string | undefined;
@@ -27,22 +28,28 @@ export function Contact() {
       0.05,
     )
       .fromTo(
+        q('[data-el="sub"]'),
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+        0.24,
+      )
+      .fromTo(
         q('[data-el="form"]'),
         { opacity: 0, y: 30 },
         { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out' },
-        0.16,
+        0.36,
       )
       .fromTo(
         q('[data-el="stamps"] > *'),
         { opacity: 0, scale: 0.7 },
         { opacity: 1, scale: 1, duration: 0.1, stagger: 0.07, ease: 'back.out(1.4)' },
-        0.3,
+        0.48,
       )
       .fromTo(
         q('[data-el="end"]'),
         { opacity: 0 },
         { opacity: 1, duration: 0.12 },
-        0.7,
+        0.75,
       );
   });
 
@@ -93,16 +100,25 @@ export function Contact() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[6%] top-[12%] w-[36%]">
-          <h2
-            data-el="heading"
-            className="font-display text-3d-light text-[clamp(2.2rem,5vw,4rem)] leading-[1.05]"
-            style={{ letterSpacing: '-0.01em' }}
-          >
-            Let&rsquo;s plan the next journey together
-          </h2>
-
-          <form data-el="form" onSubmit={submit} className="mt-[calc(var(--u)*2)] space-y-3" noValidate>
+        <SceneHeading
+          eyebrow="Station 07 — Final Station"
+          title="Let's plan the next journey"
+          sub="together — the tracks keep going long after the train stops"
+          accent="the next platform is yours to name"
+          top="10%"
+          width="min(560px,42vw)"
+        />
+        <div className="absolute left-[11%] top-[43%] w-[34%]">
+          <div
+            className="absolute"
+            style={{
+              inset: '-12% -25%',
+              background:
+                'radial-gradient(120% 130% at 0% 0%, rgba(6,6,14,0.72) 0%, rgba(6,6,14,0.38) 45%, transparent 80%)',
+            }}
+          />
+          <div className="relative">
+          <form data-el="form" onSubmit={submit} className="space-y-3" noValidate>
             <Field label="Name" error={errors.name}>
               <input name="name" type="text" autoComplete="name" className={inputCls} />
             </Field>
@@ -137,6 +153,7 @@ export function Contact() {
               </a>
             </div>
           </form>
+          </div>
         </div>
 
         {/* passport stamps */}
@@ -171,7 +188,11 @@ export function Contact() {
         >
           <p className="font-display text-2xl opacity-90">Thanks for riding.</p>
           <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => {
+              const lenis = window.__scrollEngine?.lenis;
+              if (lenis) lenis.scrollTo(0, { duration: 1.6, easing: (t) => 1 - Math.pow(1 - t, 3) });
+              else window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
             className="mt-2 rounded-full border px-6 py-2 text-sm transition-colors hover:bg-white/10"
             style={{ borderColor: 'rgba(255,255,255,0.35)' }}
           >

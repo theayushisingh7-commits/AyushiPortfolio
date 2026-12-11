@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { profile } from '@/config/content';
-import { preloadBootAssets, preloadRemainingPosters, isSlowConnection } from '@/engine/preload';
+import { preloadBootAssets, preloadRemainingPosters, isSlowConnection, preloadProgress, preloadIdle } from '@/engine/preload';
 import { audio } from '@/audio/AudioManager';
 
 /**
@@ -17,25 +17,21 @@ export function Loader({ onBoard }: { onBoard: () => void }) {
     preloadBootAssets();
     preloadRemainingPosters();
 
-    // Loader progress = fonts + poster + video metadata ready-ish.
-    // We approximate with timed ticks while assets warm; when the Home video
-    // can play, we jump to 100%.
+    // Loader progress = real fraction of warmed boot assets. The bar only
+    // completes once the queue is genuinely idle (plus a short min duration
+    // so it doesn't flash on cached reloads).
     const start = performance.now();
-    const minDur = 1400;
+    const minDur = 1200;
     let raf = 0;
     const tick = () => {
       raf = requestAnimationFrame(tick);
       const elapsed = performance.now() - start;
-      // ease toward 90% while loading, complete when video ready or 6s max
-      const target = Math.min(0.92, elapsed / 6000);
-      setProgress((p) => Math.max(p, target));
-      const vid = document.querySelector<HTMLVideoElement>('video');
-      void vid;
-      if (elapsed > minDur && target >= 0.9) {
-        doneRef.current = true;
-        setProgress(1);
-        cancelAnimationFrame(raf);
-      } else if (elapsed > 8000) {
+      const real = preloadProgress();
+      // tiny floor (max 15%) so the bar shows "starting" while the first
+      // fetches land; after that it tracks the real fraction exactly
+      const floor = Math.min(0.15, elapsed / 8000);
+      setProgress((p) => Math.max(p, Math.min(0.98, Math.max(real, floor))));
+      if (elapsed > minDur && (preloadIdle() || elapsed > 12000)) {
         doneRef.current = true;
         setProgress(1);
         cancelAnimationFrame(raf);

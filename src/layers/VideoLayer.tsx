@@ -1,10 +1,16 @@
 import { forwardRef, useEffect, useRef } from 'react';
 import { useJourneyStore } from '@/state/useJourneyStore';
-import { SCENES, type SceneConfig, type SceneId } from '@/config/scenes.config';
+import { SCENES, sceneById, type SceneConfig, type SceneId } from '@/config/scenes.config';
 import { VideoStage, type VideoStageHandle } from './VideoStage';
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const smooth = (t: number) => {
+  const x = clamp01(t);
+  return x * x * (3 - 2 * x);
+};
+
+type SlotId = SceneId | 'station';
 
 const Slot = forwardRef<
   VideoStageHandle,
@@ -26,23 +32,23 @@ function computeRate(cfg: SceneConfig, velNorm: number, sceneProg?: number): num
 }
 
 /**
- * Owns the two visible scenes' videos (current + next) and maps scroll
- * velocity to playbackRate per spec §2.2 / §6.2. Reads the store inside rAF —
- * no React re-renders at scroll frequency.
+ * Owns the mounted scene videos (from store.videoFrom / videoTo — 'station'
+ * is rendered by StationIntro instead) and maps scroll velocity to
+ * playbackRate. Reads the store inside rAF — no React re-renders at scroll
+ * frequency. Slots are keyed by scene id so a video never remounts mid-flight.
  */
 export function VideoLayer() {
   const reducedMotion = useJourneyStore((s) => s.reducedMotion);
-  const sceneIndex = useJourneyStore((s) => s.sceneIndex);
-  const stageA = useRef<VideoStageHandle>(null);
-  const stageB = useRef<VideoStageHandle>(null);
+  const videoFrom = useJourneyStore((s) => s.videoFrom) as SlotId;
+  const videoTo = useJourneyStore((s) => s.videoTo) as SlotId;
+  const slots = useRef(new Map<SceneId, VideoStageHandle>());
+  const rates = useRef<Record<string, number>>({});
   const zoomRef = useRef<HTMLDivElement>(null);
-  const rates = useRef({ a: 1, b: 1 });
   const lastTs = useRef(0);
 
-  // Mounted pair: [sceneIndex, sceneIndex+1]. During a transition leaving
-  // scene i, sceneIndex is still i, so both videos stay mounted through it.
-  const fromId = SCENES[Math.min(sceneIndex, SCENES.length - 1)].id;
-  const toId = SCENES[Math.min(sceneIndex + 1, SCENES.length - 1)].id;
+  const ids = Array.from(new Set<SlotId>([videoFrom, videoTo])).filter(
+    (id): id is SceneId => id !== 'station',
+  );
 
   useEffect(() => {
     let raf = 0;
@@ -55,43 +61,70 @@ export function VideoLayer() {
       if (!segment) return;
 
       const velNorm = clamp01(Math.abs(st.scrollVelocity) / 0.06);
-      const smooth = 1 - Math.exp(-dt / 0.4);
-      const a = stageA.current;
-      const b = stageB.current;
+      const smoothRate = 1 - Math.exp(-dt / 0.4);
 
-      const segIndex = segment.type === 'transition' ? segment.index : segment.index;
-      const cfgFrom = SCENES[segIndex];
-      const nextIdx = Math.min(segIndex + 1, SCENES.length - 1);
-      const cfgTo = SCENES[nextIdx];
-      const sceneProg = segment.type === 'scene' ? segment.progress : undefined;
+      // mounted scene ids right now (read fresh — the pair changes over time)
+      const mounted = Array.from(
+        new Set<SlotId>([st.videoFrom as SlotId, st.videoTo as SlotId]),
+      ).filter((id): id is SceneId => id !== 'station');
 
-      const rateA = lerp(rates.current.a, computeRate(cfgFrom, velNorm, sceneProg), smooth);
-      const rateB = lerp(rates.current.b, computeRate(cfgTo, velNorm, undefined), smooth);
-      rates.current = { a: rateA, b: rateB };
+      // --- opacity per mounted scene id -------------------------------------
+      // returns 0..1; only ids present in `mounted` are ever non-zero
+      const opacityFor = (id: SceneId): number => {
+        if (segment.type === 'intro') return 0;
+        if (segment.type === 'transition') {
+          if (segment.index === -1) {
+            // station -> home: home fades in while the window is still small
+            return id === SCENES[0].id ? smooth((segment.progress - 0.3) / 0.35) : 0;
+          }
+          const from = SCENES[segment.index];
+          const to = SCENES[Math.min(segment.index + 1, SCENES.length - 1)];
+          const tp = segment.progress;
+          if (id === from.id) {
+            return tp < 0.42 ? 1 : tp > 0.58 ? 0 : 1 - (tp - 0.42) / 0.16;
+          }
+          if (id === to.id) {
+            return tp < 0.42 ? 0 : tp > 0.58 ? 1 : (tp - 0.42) / 0.16;
+          }
+          return 0;
+        }
+        // scene segment
+        return id === SCENES[segment.index].id ? 1 : 0;
+      };
 
-      if (!st.reducedMotion) {
-        a?.setRate(rateA);
-        b?.setRate(rateB);
+      // --- playback rate per mounted scene id --------------------------------
+      const rateFor = (id: SceneId): number => {
+        const cfg = sceneById(id);
+        // ping-pong clips play at a constant speed — scroll must not
+        // speed them up or reverse their direction
+        if (cfg.video.pingPong) return cfg.video.baseRate;
+        const sceneProg =
+          segment.type === 'scene' && SCENES[segment.index].id === id
+            ? segment.progress
+            : undefined;
+        const target = computeRate(cfg, velNorm, sceneProg);
+        const prev = rates.current[id] ?? target;
+        const next = lerp(prev, target, smoothRate);
+        rates.current[id] = next;
+        return next;
+      };
+
+      for (const id of mounted) {
+        const h = slots.current.get(id);
+        if (!h) continue;
+        if (!st.reducedMotion) h.setRate(rateFor(id));
+        h.setOpacity(opacityFor(id));
       }
 
-      if (segment.type === 'transition') {
-        const tp = segment.progress;
-        // crossfade hidden inside tunnel darkness: fade 42% -> 58%
-        const opA = tp < 0.42 ? 1 : tp > 0.58 ? 0 : 1 - (tp - 0.42) / 0.16;
-        const opB = tp < 0.42 ? 0 : tp > 0.58 ? 1 : (tp - 0.42) / 0.16;
-        a?.setOpacity(opA);
-        b?.setOpacity(opB);
-      } else {
-        a?.setOpacity(1);
-        b?.setOpacity(0);
-      }
-
-      // home intro: scenery pushes in as the bogey window expands to fullscreen
+      // --- camera zoom --------------------------------------------------------
+      // home intro push + a subtle push-in during every window transition
       let zoom = 1;
       if (segment.type === 'scene' && segment.index === 0) {
         const t = clamp01((segment.progress - 0.5) / 0.34);
         const s = t * t * (3 - 2 * t);
         zoom = lerp(1.18, 1, s);
+      } else if (segment.type === 'transition') {
+        zoom = 1 + Math.sin(segment.progress * Math.PI) * 0.06;
       }
       if (zoomRef.current) {
         zoomRef.current.style.transform = `scale(${zoom.toFixed(4)})`;
@@ -103,10 +136,17 @@ export function VideoLayer() {
 
   return (
     <div ref={zoomRef} className="absolute inset-0 will-change-transform">
-      <Slot key={`a-${fromId}`} ref={stageA} sceneId={fromId} reduced={reducedMotion} />
-      {toId !== fromId && (
-        <Slot key={`b-${toId}`} ref={stageB} sceneId={toId} reduced={reducedMotion} />
-      )}
+      {ids.map((id) => (
+        <Slot
+          key={id}
+          ref={(h) => {
+            if (h) slots.current.set(id, h);
+            else slots.current.delete(id);
+          }}
+          sceneId={id}
+          reduced={reducedMotion}
+        />
+      ))}
     </div>
   );
 }

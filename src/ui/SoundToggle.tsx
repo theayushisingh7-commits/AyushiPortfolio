@@ -16,7 +16,7 @@ export function SoundToggle() {
       }}
       aria-label={enabled ? 'Mute sound' : 'Unmute sound'}
       aria-pressed={enabled}
-      className="ml-1 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:bg-white/10"
+      className="flex h-10 w-10 items-center justify-center rounded-2xl border border-white/15 text-white/75 transition-colors hover:bg-white/10 hover:text-white"
       style={{ opacity: booted ? 1 : 0.5 }}
     >
       {enabled ? <Volume2 size={16} /> : <VolumeX size={16} />}

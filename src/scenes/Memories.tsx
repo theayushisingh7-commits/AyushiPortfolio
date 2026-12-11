@@ -4,21 +4,22 @@ import { SceneShell } from './SceneShell';
 import { memories } from '@/config/content';
 import { Modal } from '@/ui/Modal';
 import { useJourneyStore } from '@/state/useJourneyStore';
+import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 5;
 
 // scatter polaroids across the lower window frame
 const POSITIONS = [
-  { left: '6%', top: '52%', rotate: -6 },
-  { left: '20%', top: '60%', rotate: 4 },
-  { left: '34%', top: '50%', rotate: -3 },
-  { left: '48%', top: '62%', rotate: 5 },
-  { left: '62%', top: '54%', rotate: -5 },
-  { left: '76%', top: '60%', rotate: 3 },
-  { left: '12%', top: '72%', rotate: 2 },
-  { left: '40%', top: '74%', rotate: -4 },
-  { left: '66%', top: '72%', rotate: 6 },
-  { left: '84%', top: '48%', rotate: -2 },
+  { left: '10%', top: '52%', rotate: -6 },
+  { left: '24%', top: '60%', rotate: 4 },
+  { left: '38%', top: '51%', rotate: -3 },
+  { left: '52%', top: '63%', rotate: 5 },
+  { left: '66%', top: '55%', rotate: -5 },
+  { left: '80%', top: '61%', rotate: 3 },
+  { left: '14%', top: '71%', rotate: 2 },
+  { left: '42%', top: '73%', rotate: -4 },
+  { left: '68%', top: '72%', rotate: 6 },
+  { left: '86%', top: '50%', rotate: -2 },
 ];
 
 export function Memories() {
@@ -59,18 +60,13 @@ export function Memories() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[5%] top-[8%]">
-          <h2
-            data-el="heading"
-            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
-            style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.7)' }}
-          >
-            Memories
-          </h2>
-          <p data-el="sub" className="mt-[calc(var(--u)*1)] text-lg opacity-85">
-            Places that stayed with me
-          </p>
-        </div>
+        <SceneHeading
+          eyebrow="Station 06 — Coastal Twilight"
+          title="Memories"
+          sub="Places that stayed with me"
+          accent="eight chapters, one suitcase"
+          top="8%"
+        />
 
         {memories.map((m, i) => {
           const pos = POSITIONS[i % POSITIONS.length];

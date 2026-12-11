@@ -26,6 +26,11 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 export function sceneSignal(seg: Segment | null, idx: number): SceneSignal {
   if (!seg) return { opacity: 0, progress: 0, active: false, mounted: false };
 
+  // during the station intro no scene content is visible
+  if (seg.type === 'intro') {
+    return { opacity: 0, progress: 0, active: false, mounted: false };
+  }
+
   if (seg.type === 'scene') {
     if (seg.index === idx) {
       const p = seg.progress;
@@ -51,9 +56,10 @@ export function sceneSignal(seg: Segment | null, idx: number): SceneSignal {
     return { opacity, progress: 1, active: false, mounted: true };
   }
   if (seg.index === idx - 1) {
-    // arriving at this scene
-    const k = smooth(clamp01((tp - 0.85) / 0.15));
-    return { opacity: k, progress: k * 0.15, active: k > 0.5, mounted: true };
+    // arriving at this scene: keep content hidden through the transition —
+    // the scene's own enter fade (first 15%) brings it in exactly once,
+    // avoiding a visible opacity dip at the segment boundary
+    return { opacity: 0, progress: 0, active: false, mounted: true };
   }
   if (Math.abs(seg.index - idx) <= 1) {
     return { opacity: 0, progress: 0, active: false, mounted: true };

@@ -1,15 +1,17 @@
 import { Howl, Howler } from 'howler';
 import { useJourneyStore } from '@/state/useJourneyStore';
+import { ambient, type AmbKey } from './AmbientSynth';
+import type { Segment } from '@/engine/segments';
+import { SCENES } from '@/config/scenes.config';
 
 /**
- * Singleton audio manager. Channels: rail (loop), ambience (per-scene loop,
- * crossfaded), fx (one-shots). Audio never starts before `unlock()` is called
- * from the Board the Train click.
+ * Singleton audio manager. Channels: rail (loop), ambience (per-scene
+ * procedural soundscape via AmbientSynth, crossfaded), fx (one-shots).
+ * Audio never starts before `unlock()` is called from the Board the Train
+ * click.
  */
 class AudioManager {
   private rail: Howl | null = null;
-  private ambience: Howl | null = null;
-  private ambienceId: SceneIdKey | null = null;
   private unlocked = false;
   private missing = new Set<string>();
 
@@ -18,7 +20,8 @@ class AudioManager {
     this.unlocked = true;
     Howler.volume(0.6);
     this.startRail();
-    this.applyAmbience(useJourneyStore.getState().sceneIndex);
+    ambient.ensure();
+    this.applyAmbience(ambienceKeyForSegment(useJourneyStore.getState().segment));
     if (!useJourneyStore.getState().audioEnabled) this.setEnabled(false);
   }
 
@@ -38,44 +41,9 @@ class AudioManager {
     }
   }
 
-  /** Crossfade ambience to the scene at `index`. */
-  applyAmbience(index: number) {
-    const id = (['home', 'about', 'skills', 'experience', 'projects', 'memories', 'contact'] as const)[
-      index
-    ];
-    if (this.ambienceId === id) return;
-    this.ambienceId = id;
-    const srcs = [`/media/audio/ambience-${id}.ogg`, `/media/audio/ambience-${id}.mp3`];
-    if (srcs.every((s) => this.missing.has(s))) return;
-
-    const next = new Howl({
-      src: srcs,
-      loop: true,
-      volume: 0,
-      html5: true,
-      onloaderror: (_id, err) => {
-        // Howler gives no URL here; mark both candidates missing on failure
-        if (err) srcs.forEach((s) => this.missing.add(s));
-      },
-    });
-    const prev = this.ambience;
-    const dur = 1500;
-    next.play();
-    const t0 = performance.now();
-    const fade = () => {
-      const k = Math.min(1, (performance.now() - t0) / dur);
-      const target = useJourneyStore.getState().audioEnabled
-        ? SCENE_AMBIENCE_VOL[id]
-        : 0;
-      next.volume(target * k);
-      if (prev) {
-        prev.volume(prev.volume() * (1 - k));
-        if (k >= 1) prev.unload();
-      }
-      if (k < 1) requestAnimationFrame(fade);
-    };
-    fade();
-    this.ambience = next;
+  /** Crossfade ambience to the soundscape for `key`. */
+  applyAmbience(key: AmbKey) {
+    ambient.play(key);
   }
 
   /** Rail channel follows scroll velocity: rate 0.8..1.3, volume 0.2..0.6. */
@@ -109,6 +77,7 @@ class AudioManager {
 
   setEnabled(on: boolean) {
     Howler.mute(!on);
+    ambient.setEnabled(on);
   }
 
   private miss(url: string) {
@@ -117,23 +86,14 @@ class AudioManager {
   }
 }
 
-type SceneIdKey =
-  | 'home'
-  | 'about'
-  | 'skills'
-  | 'experience'
-  | 'projects'
-  | 'memories'
-  | 'contact';
-
-const SCENE_AMBIENCE_VOL: Record<SceneIdKey, number> = {
-  home: 0.5,
-  about: 0.45,
-  skills: 0.5,
-  experience: 0.45,
-  projects: 0.45,
-  memories: 0.5,
-  contact: 0.5,
-};
+/** Map the current scroll segment to its ambience soundscape. */
+export function ambienceKeyForSegment(seg: Segment | null): AmbKey {
+  if (!seg || seg.type === 'intro') return 'station';
+  if (seg.type === 'transition') {
+    if (seg.index === -1) return 'station';
+    return SCENES[Math.min(seg.index + 1, SCENES.length - 1)].id;
+  }
+  return SCENES[seg.index].id;
+}
 
 export const audio = new AudioManager();

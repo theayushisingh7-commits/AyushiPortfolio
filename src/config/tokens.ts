@@ -11,7 +11,7 @@ export interface Palette {
 export const PALETTES: Record<string, Palette> = {
   home: { shadow: '#0F1A2B', mid: '#4A5E78', light: '#D9B77E', accent: '#E58F65', text: '#F3ECDD' },
   about: { shadow: '#0B1220', mid: '#3C516B', light: '#A9BCD3', accent: '#E8A24A', text: '#EEF2F7' },
-  skills: { shadow: '#0B3B44', mid: '#1FA3AD', light: '#F6EBD0', accent: '#F2994A', text: '#FFF8EA' },
+  skills: { shadow: '#0B3B44', mid: '#1FA3AD', light: '#F6EBD0', accent: '#F2994A', text: '#33291C' },
   experience: { shadow: '#14261C', mid: '#5E8C4A', light: '#CFE0CF', accent: '#C9D77A', text: '#F4F7EE' },
   projects: { shadow: '#2A140F', mid: '#A5502D', light: '#D9A066', accent: '#F2A541', text: '#FFF1DE' },
   memories: { shadow: '#07080F', mid: '#121A2B', light: '#2FD6E6', accent: '#E0359E', text: '#E9F1FF' },

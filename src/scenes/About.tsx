@@ -1,5 +1,6 @@
 import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
+import { SceneHeading } from './SceneHeading';
 import { aboutCopy, profile } from '@/config/content';
 import { Postcard } from '@/ui/Postcard';
 
@@ -37,24 +38,24 @@ export function About() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[6%] top-[16%] w-[30%]">
+        <SceneHeading
+          eyebrow="Station 02 — Alpine Vista"
+          title={aboutCopy.heading}
+          sub={aboutCopy.subtitle}
+          accent="still unpacking, still curious"
+          top="14%"
+        />
+        <div className="absolute left-[10%] top-[47%] w-[32%]">
           <div
-            className="rounded-3xl p-[calc(var(--u)*3)]"
+            className="absolute"
             style={{
-              background: 'linear-gradient(90deg, rgba(0,0,0,0.5), rgba(0,0,0,0.2) 70%, transparent)',
+              inset: '-15% -25%',
+              background:
+                'radial-gradient(120% 130% at 0% 0%, rgba(6,6,14,0.7) 0%, rgba(6,6,14,0.35) 45%, transparent 80%)',
             }}
-          >
-            <h2
-              data-el="heading"
-              className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
-              style={{ letterSpacing: '-0.01em' }}
-            >
-              {aboutCopy.heading}
-            </h2>
-            <p data-el="sub" className="mt-[calc(var(--u)*1)] text-lg opacity-85">
-              {aboutCopy.subtitle}
-            </p>
-            <p className="mt-[calc(var(--u)*2)] max-w-[55ch] text-base leading-relaxed opacity-80">
+          />
+          <div className="relative">
+            <p className="max-w-[52ch] text-base leading-relaxed opacity-80">
               {profile.bio}
             </p>
           </div>
@@ -68,7 +69,7 @@ export function About() {
         {/* frosted fact badges */}
         <div
           data-el="badges"
-          className="absolute bottom-[10%] left-[6%] flex gap-3"
+          className="absolute bottom-[10%] left-[11%] flex gap-3"
         >
           <Badge label={`${profile.countriesVisited} countries visited`} />
           <Badge label={`${profile.yearsExperience} years of experience`} />

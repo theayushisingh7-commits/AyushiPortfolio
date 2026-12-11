@@ -6,21 +6,34 @@ import { progressRef } from '@/scenes/progressRef';
  * Builds a paused GSAP timeline for a scene and scrubs it with the scene's
  * scroll progress every frame. `build` receives the timeline and the root
  * element ref; return cleanup if needed.
+ *
+ * NOTE: must rebuild on every effect run — StrictMode double-invokes
+ * effects in dev, and a "build once" guard leaves a killed timeline behind.
  */
 export function useSceneTimeline(
   index: number,
   build: (tl: gsap.core.Timeline, root: HTMLElement) => void,
 ) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const builtRef = useRef(false);
 
   useEffect(() => {
     const root = rootRef.current;
-    if (!root || builtRef.current) return;
-    builtRef.current = true;
+    if (!root) return;
 
     const tl = gsap.timeline({ paused: true });
-    build(tl, root);
+    try {
+      build(tl, root);
+    } catch (err) {
+      // a broken build must never leave content invisible — strip the
+      // inline styles fromTo already applied and show everything
+      console.error(`[scene ${index}] timeline build failed`, err);
+      tl.kill();
+      root.querySelectorAll('[data-el]').forEach((el) => {
+        (el as HTMLElement).style.removeProperty('opacity');
+        (el as HTMLElement).style.removeProperty('transform');
+      });
+      return;
+    }
     tl.progress(0);
 
     let raf = 0;

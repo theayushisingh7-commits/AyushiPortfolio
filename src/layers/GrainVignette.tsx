@@ -19,7 +19,8 @@ export function GrainVignette() {
       const st = useJourneyStore.getState();
       const seg = st.segment;
       if (!seg) return;
-      const scene = SCENES[seg.index];
+      const idx = seg.type === 'intro' ? 0 : Math.max(0, Math.min(seg.index, SCENES.length - 1));
+      const scene = SCENES[idx];
       let strength = scene.grade.vignette;
       if (seg.type === 'transition') {
         const tp = seg.progress;

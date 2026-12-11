@@ -1,7 +1,11 @@
-import { SCENES, TRANSITION_VH } from '@/config/scenes.config';
+import { SCENES, TRANSITION_VH, INTRO_VH } from '@/config/scenes.config';
 
 export interface SegmentLayout {
   vhPx: number;
+  /** px length of the station intro before scene 0 */
+  introLenPx: number;
+  /** px offset where the intro->home transition begins */
+  introTransitionStart: number;
   /** sceneStart[i] = px offset where scene i begins */
   sceneStart: number[];
   /** transitionStart[i] = px offset of the transition leaving scene i (len = n-1) */
@@ -12,14 +16,20 @@ export interface SegmentLayout {
 }
 
 export type Segment =
+  | { type: 'intro'; progress: number }
   | { type: 'scene'; index: number; progress: number }
-  | { type: 'transition'; index: number; progress: number }; // index = scene being left (0..n-2)
+  | { type: 'transition'; index: number; progress: number }; // index = segment being left; -1 = leaving the intro
 
 export function buildLayout(vhPx: number): SegmentLayout {
+  const introLenPx = INTRO_VH * vhPx;
+  const transitionLenPx = TRANSITION_VH * vhPx;
+  const introTransitionStart = introLenPx;
+
   const sceneStart: number[] = [];
   const transitionStart: number[] = [];
   const sceneLenPx: number[] = [];
-  let cursor = 0;
+  // intro + intro->home transition come first, then scene/transition pairs
+  let cursor = introLenPx + transitionLenPx;
   SCENES.forEach((s, i) => {
     sceneStart.push(cursor);
     const len = s.scrollLengthVh * vhPx;
@@ -27,21 +37,33 @@ export function buildLayout(vhPx: number): SegmentLayout {
     cursor += len;
     if (i < SCENES.length - 1) {
       transitionStart.push(cursor);
-      cursor += TRANSITION_VH * vhPx;
+      cursor += transitionLenPx;
     }
   });
   return {
     vhPx,
+    introLenPx,
+    introTransitionStart,
     sceneStart,
     transitionStart,
     sceneLenPx,
-    transitionLenPx: TRANSITION_VH * vhPx,
+    transitionLenPx,
     totalHeightPx: cursor,
   };
 }
 
 export function getSegmentAt(scrollY: number, layout: SegmentLayout): Segment {
   const y = Math.max(0, scrollY);
+  if (y < layout.introLenPx) {
+    return { type: 'intro', progress: y / layout.introLenPx };
+  }
+  if (y < layout.introTransitionStart + layout.transitionLenPx) {
+    return {
+      type: 'transition',
+      index: -1,
+      progress: (y - layout.introTransitionStart) / layout.transitionLenPx,
+    };
+  }
   for (let i = 0; i < SCENES.length; i++) {
     const start = layout.sceneStart[i];
     const end = start + layout.sceneLenPx[i];

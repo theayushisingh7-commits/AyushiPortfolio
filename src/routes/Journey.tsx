@@ -10,11 +10,10 @@ declare global {
 import { computeSway, railJitter } from '@/engine/sway';
 import { syncPreload } from '@/engine/preload';
 import { SCENES } from '@/config/scenes.config';
-import { audio } from '@/audio/AudioManager';
+import { audio, ambienceKeyForSegment } from '@/audio/AudioManager';
 import { VideoLayer } from '@/layers/VideoLayer';
 import { Atmosphere } from '@/layers/Atmosphere';
 import { ParticlesCanvas } from '@/layers/ParticlesCanvas';
-import { BogeyIntro } from '@/layers/BogeyIntro';
 import { GrainVignette } from '@/layers/GrainVignette';
 import { Home } from '@/scenes/Home';
 import { About } from '@/scenes/About';
@@ -23,12 +22,10 @@ import { Experience } from '@/scenes/Experience';
 import { Projects } from '@/scenes/Projects';
 import { Memories } from '@/scenes/Memories';
 import { Contact } from '@/scenes/Contact';
-import { Nav } from '@/ui/Nav';
-import { PassportTracker } from '@/ui/PassportTracker';
-import { SkipButton } from '@/ui/SkipButton';
-import { SoundToggle } from '@/ui/SoundToggle';
+import { SideNav } from '@/ui/SideNav';
 import { Loader } from '@/ui/Loader';
-import { StationTransition } from '@/layers/StationTransition';
+import { StationIntro } from '@/layers/StationIntro';
+import { WindowTransition } from '@/layers/WindowTransition';
 import { DebugHud } from '@/ui/DebugHud';
 
 const SCENE_COMPONENTS = [Home, About, Skills, Experience, Projects, Memories, Contact];
@@ -125,10 +122,9 @@ export function Journey() {
       }
       // audio rail follows velocity
       audio.updateRail(st.scrollVelocity);
-      // ambience follows scene
+      // ambience follows scene (procedural soundscape per segment)
       if (seg && st.booted) {
-        const target = seg.type === 'transition' ? Math.min(seg.index + 1, 6) : seg.index;
-        audio.applyAmbience(target);
+        audio.applyAmbience(ambienceKeyForSegment(seg));
       }
       syncPreload();
       void seg;
@@ -160,7 +156,7 @@ export function Journey() {
           <VideoLayer />
           <Atmosphere />
           <ParticlesCanvas />
-          <BogeyIntro />
+          <StationIntro />
         </div>
 
         {/* L5 scene content (each scene renders its own SceneShell) */}
@@ -178,15 +174,12 @@ export function Journey() {
         {/* L6 global UI */}
         <div className="pointer-events-none absolute inset-0 z-[60]">
           <div className="pointer-events-auto">
-            <Nav onNavigate={useJourneyStore.getState().navigate} />
-            <PassportTracker onNavigate={useJourneyStore.getState().navigate} />
-            <SkipButton />
-            <SoundToggle />
+            <SideNav onNavigate={useJourneyStore.getState().navigate} />
           </div>
         </div>
 
         {/* L8 overlays */}
-        <StationTransition />
+        <WindowTransition />
         <DebugHud />
       </div>
 

@@ -1,5 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
 import { sceneById, type SceneId } from '@/config/scenes.config';
+import { attachPingPong } from './pingpong';
 
 export interface VideoStageHandle {
   setRate: (rate: number) => void;
@@ -35,6 +36,8 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
   const bRef = useRef<HTMLVideoElement>(null);
   const posterRef = useRef<HTMLImageElement>(null);
   const stateRef = useRef({ active: 'a' as 'a' | 'b', rate: 1, failed: false, xfd: false });
+  const pingPongRef = useRef<ReturnType<typeof attachPingPong> | null>(null);
+  const pingPong = cfg.video.pingPong === true;
 
   // reduced motion: poster only. Hooks below still run (refs will be null).
   const posterOnly = reduced;
@@ -69,14 +72,22 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
     b?.addEventListener('error', () => {
       stateRef.current.failed = true;
     });
+
+    // ping-pong: forward then rewind (native reverse, else manual stepping)
+    if (pingPong) {
+      pingPongRef.current = attachPingPong(a, () => stateRef.current.rate);
+    }
+
     return () => {
+      pingPongRef.current?.dispose();
+      pingPongRef.current = null;
       a.pause();
       b?.pause();
       clearTimeout(retry);
       clearTimeout(retry2);
       events.forEach((ev) => a.removeEventListener(ev, tryPlay));
     };
-  }, []);
+  }, [pingPong]);
 
   // loop crossfade scheduler
   useEffect(() => {
@@ -124,10 +135,11 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
   useImperativeHandle(ref, () => ({
     setRate(rate: number) {
       stateRef.current.rate = rate;
+      const dir = pingPongRef.current?.dir() ?? 1;
       for (const v of [aRef.current, bRef.current]) {
         if (v) {
-          v.playbackRate = rate;
-          // keepAudio for rate changes is implicit; videos are muted anyway
+          // ping-pong videos keep their direction; magnitude follows scroll
+          v.playbackRate = pingPong ? rate * dir : rate;
         }
       }
     },
@@ -151,10 +163,10 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
     },
   }));
 
-  const loopAttr = cfg.video.loopCrossfadeSec <= 0 ? true : undefined;
+  const loopAttr = pingPong ? false : cfg.video.loopCrossfadeSec <= 0 ? true : undefined;
 
   return (
-    <div ref={wrapRef} className={`absolute inset-0 ${className}`} aria-hidden="true">
+    <div ref={wrapRef} className={`absolute inset-0 overflow-hidden ${className}`} aria-hidden="true">
       <img
         ref={posterRef}
         src={cfg.video.poster}
@@ -170,7 +182,7 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
         <>
           <video
             ref={aRef}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="video-crop-bottom absolute inset-0 h-full w-full object-cover"
             style={{ opacity: 1 }}
             muted
             playsInline
@@ -181,10 +193,10 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
             <source src={cfg.video.webm} type="video/webm" />
             <source src={cfg.video.mp4} type="video/mp4" />
           </video>
-          {!loopAttr && (
+          {cfg.video.loopCrossfadeSec > 0 && (
             <video
               ref={bRef}
-              className="absolute inset-0 h-full w-full object-cover"
+              className="video-crop-bottom absolute inset-0 h-full w-full object-cover"
               style={{ opacity: 0 }}
               muted
               playsInline

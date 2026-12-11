@@ -63,7 +63,7 @@ export function Quick() {
         {/* Home */}
         <section
           id="home"
-          className="relative flex min-h-[80vh] items-center bg-cover bg-center"
+          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
           style={{ backgroundImage: 'url(/media/posters/home.webp)' }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
@@ -203,11 +203,11 @@ export function Quick() {
         {/* Contact */}
         <section
           id="contact"
-          className="relative bg-cover bg-center"
+          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
           style={{ backgroundImage: 'url(/media/posters/contact.webp)' }}
         >
           <div className="absolute inset-0 bg-black/70" />
-          <div className="relative mx-auto max-w-3xl px-6 py-24 text-center">
+          <div className="relative mx-auto w-full max-w-3xl px-6 py-24 text-center">
             <h2 className="font-display text-3d-light text-4xl md:text-5xl">
               Let&rsquo;s plan the next journey together
             </h2>
@@ -266,11 +266,11 @@ function Section({
   return (
     <section
       id={id}
-      className="relative bg-cover bg-center"
+      className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
       style={{ backgroundImage: `url(/media/posters/${poster}.webp)` }}
     >
       <div className="absolute inset-0 bg-black/72" />
-      <div className="relative mx-auto max-w-5xl px-6 py-24">
+      <div className="relative mx-auto w-full max-w-5xl px-6 py-24">
         <h2 className="font-display text-3d-light text-4xl md:text-5xl">{heading}</h2>
         {sub && <p className="mt-2 text-lg opacity-75">{sub}</p>}
         <div className="mt-10">{children}</div>

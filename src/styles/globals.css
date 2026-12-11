@@ -144,6 +144,207 @@ html.lenis body {
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
+/* fantasy display title — gradient fill with soft drop shadows (text-shadow
+   can't be used with transparent fill, so we drop-shadow instead) */
+.text-fantasy {
+  background: linear-gradient(
+    180deg,
+    #fffdf4 0%,
+    var(--c-light, #d9b77e) 52%,
+    var(--c-accent, #e58f65) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter:
+    drop-shadow(0 2px 10px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 28px rgba(255, 220, 160, 0.18));
+}
+
+/* dark variant for bright scenes (skills meadow) */
+.text-fantasy-dark {
+  background: linear-gradient(
+    180deg,
+    #4a3826 0%,
+    #7a5b33 55%,
+    var(--c-accent, #f2994a) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 6px rgba(255, 252, 240, 0.6));
+}
+
+/* small caps eyebrow label with sparkles */
+.fantasy-eyebrow {
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1.1vw, 0.85rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--c-accent, #e58f65);
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* ornamental divider: line — fleuron — line */
+.fantasy-flourish {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: calc(var(--u, 1vw) * 1.4);
+  color: var(--c-accent, #e58f65);
+  font-size: 1.05rem;
+  opacity: 0.85;
+}
+.fantasy-flourish span {
+  height: 1px;
+  flex: 1;
+  max-width: 180px;
+  background: linear-gradient(90deg, transparent, var(--c-accent, #e58f65));
+}
+.fantasy-flourish span:last-child {
+  background: linear-gradient(90deg, var(--c-accent, #e58f65), transparent);
+}
+
+/* gentle floating sparkle for decorative accents */
+@keyframes sparkle-drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-10px) rotate(18deg);
+    opacity: 1;
+  }
+}
+.sparkle-drift {
+  animation: sparkle-drift 5s ease-in-out infinite;
+}
+
+/* station intro: one-time boarding flourish (doors + stamp) */
+.flourish {
+  opacity: 0;
+  pointer-events: none;
+}
+.flourish.is-playing {
+  animation: flourish-life 1.9s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+.flourish-door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34%;
+  background: linear-gradient(90deg, #0a0806, #171008 60%, #241708);
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+}
+.flourish-door-l {
+  left: 0;
+  transform: translateX(-101%);
+}
+.flourish-door-r {
+  right: 0;
+  transform: translateX(101%);
+}
+.flourish-stamp {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%) rotate(-6deg) scale(2.4);
+  font-family: var(--font-mono);
+  font-size: clamp(1.6rem, 4vw, 3rem);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ffcf87;
+  border: 4px double #ffcf87;
+  border-radius: 10px;
+  padding: 0.4em 0.9em;
+  opacity: 0;
+  text-shadow: 0 0 30px rgba(255, 190, 110, 0.6);
+  box-shadow: 0 0 40px rgba(255, 180, 90, 0.25), inset 0 0 30px rgba(255, 180, 90, 0.12);
+}
+@keyframes flourish-life {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  14% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  44%,
+  100% {
+    opacity: 0;
+  }
+}
+.flourish.is-playing .flourish-door-l {
+  animation: flourish-door-l 1.9s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+.flourish.is-playing .flourish-door-r {
+  animation: flourish-door-r 1.9s cubic-bezier(0.55, 0, 0.35, 1) forwards;
+}
+.flourish.is-playing .flourish-stamp {
+  animation: flourish-stamp 1.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+}
+@keyframes flourish-door-l {
+  0%,
+  18% {
+    transform: translateX(-101%);
+  }
+  40%,
+  62% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(-101%);
+  }
+}
+@keyframes flourish-door-r {
+  0%,
+  18% {
+    transform: translateX(101%);
+  }
+  40%,
+  62% {
+    transform: translateX(0);
+  }
+  82%,
+  100% {
+    transform: translateX(101%);
+  }
+}
+@keyframes flourish-stamp {
+  0%,
+  26% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(2.4);
+  }
+  40% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+  62% {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(1);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-6deg) scale(0.92);
+  }
+}
+
+/* crop the bottom ~13% of scene videos — hides generator watermarks */
+.video-crop-bottom {
+  top: 0 !important;
+  height: 115% !important;
+  object-position: center top !important;
+}
+
 /* focus visibility */
 :focus-visible {
   outline: 2px solid var(--c-accent, #e58f65);

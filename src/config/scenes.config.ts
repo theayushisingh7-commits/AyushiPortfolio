@@ -14,6 +14,10 @@ export type BlendMode = 'multiply' | 'overlay' | 'soft-light' | 'screen';
 export interface SceneConfig {
   id: SceneId;
   navLabel: string;
+  /** display name on the departure board / window captions */
+  stationName: string;
+  /** one-line flavor shown on the departure board */
+  stationBlurb: string;
   scrollLengthVh: number;
   video: {
     webm: string;
@@ -23,6 +27,8 @@ export interface SceneConfig {
     startRate?: number;
     endRate?: number;
     loopCrossfadeSec: number;
+    /** play forward then rewind (ping-pong) instead of hard-looping */
+    pingPong?: boolean;
   };
   grade: {
     tint: string;
@@ -38,11 +44,30 @@ export interface SceneConfig {
 }
 
 export const TRANSITION_VH = 100;
+/** scroll length of the station-platform intro before scene 0 */
+export const INTRO_VH = 170;
+
+/** Media + copy for the station intro (not a "scene" — no nav entry). */
+export const INTRO = {
+  id: 'station' as const,
+  stationName: 'Ayushi Nagar',
+  trainName: 'The Ayushi Express',
+  route: 'Etawah → Everywhere',
+  video: {
+    webm: '/media/video/station.webm',
+    mp4: '/media/video/station.mp4',
+    poster: '/media/posters/station.png',
+    loopCrossfadeSec: 0,
+      pingPong: true,
+  },
+};
 
 export const SCENES: SceneConfig[] = [
   {
     id: 'home',
     navLabel: 'Home',
+    stationName: 'Departure',
+    stationBlurb: 'where every journey begins',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/home.webm',
@@ -51,6 +76,7 @@ export const SCENES: SceneConfig[] = [
       baseRate: 1,
       startRate: 0.3,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#D9B77E', tintOpacity: 0.1, blend: 'soft-light', haze: 0.15, vignette: 0.35 },
     particles: { type: 'dust', intensity: 0.35 },
@@ -60,6 +86,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'about',
     navLabel: 'About',
+    stationName: 'Alpine Vista',
+    stationBlurb: 'a quiet look at the builder',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/about.webm',
@@ -67,6 +95,7 @@ export const SCENES: SceneConfig[] = [
       poster: '/media/posters/about.webp',
       baseRate: 1,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#A9BCD3', tintOpacity: 0.12, blend: 'multiply', haze: 0.2, vignette: 0.45 },
     particles: { type: 'snow', intensity: 0.7 },
@@ -76,6 +105,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'skills',
     navLabel: 'Skills',
+    stationName: 'Sunlit Meadow',
+    stationBlurb: 'tools of the trade, gathered en route',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/skills.webm',
@@ -83,6 +114,7 @@ export const SCENES: SceneConfig[] = [
       poster: '/media/posters/skills.webp',
       baseRate: 1,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#F6EBD0', tintOpacity: 0.08, blend: 'soft-light', haze: 0.08, vignette: 0.3 },
     particles: { type: 'glints', intensity: 0.6 },
@@ -92,6 +124,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'experience',
     navLabel: 'Experience',
+    stationName: 'Forest Canopy',
+    stationBlurb: 'roots, rings and growing seasons',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/experience.webm',
@@ -99,6 +133,7 @@ export const SCENES: SceneConfig[] = [
       poster: '/media/posters/experience.webp',
       baseRate: 1,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#5E8C4A', tintOpacity: 0.1, blend: 'multiply', haze: 0.25, vignette: 0.4 },
     particles: { type: 'pollen', intensity: 0.6 },
@@ -108,6 +143,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'projects',
     navLabel: 'Projects',
+    stationName: 'Desert Dunes',
+    stationBlurb: 'structures raised from sand and wind',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/projects.webm',
@@ -115,6 +152,7 @@ export const SCENES: SceneConfig[] = [
       poster: '/media/posters/projects.webp',
       baseRate: 1,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#F2A541', tintOpacity: 0.12, blend: 'soft-light', haze: 0.15, vignette: 0.4 },
     particles: { type: 'dust', intensity: 0.8 },
@@ -125,6 +163,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'memories',
     navLabel: 'Memories',
+    stationName: 'Coastal Twilight',
+    stationBlurb: 'postcards from places that stayed',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/memories.webm',
@@ -132,6 +172,7 @@ export const SCENES: SceneConfig[] = [
       poster: '/media/posters/memories.webp',
       baseRate: 1,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#2FD6E6', tintOpacity: 0.08, blend: 'screen', haze: 0.1, vignette: 0.5 },
     particles: { type: 'rain', intensity: 1 },
@@ -141,6 +182,8 @@ export const SCENES: SceneConfig[] = [
   {
     id: 'contact',
     navLabel: 'Contact',
+    stationName: 'Final Station',
+    stationBlurb: 'the journey pauses — the tracks go on',
     scrollLengthVh: 300,
     video: {
       webm: '/media/video/contact.webm',
@@ -149,6 +192,7 @@ export const SCENES: SceneConfig[] = [
       baseRate: 1,
       endRate: 0.2,
       loopCrossfadeSec: 0,
+      pingPong: true,
     },
     grade: { tint: '#F0B866', tintOpacity: 0.12, blend: 'soft-light', haze: 0.18, vignette: 0.45 },
     particles: { type: 'drizzle', intensity: 0.5 },

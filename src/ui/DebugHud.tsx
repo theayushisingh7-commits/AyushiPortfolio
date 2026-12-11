@@ -25,9 +25,11 @@ export function DebugHud() {
       const st = useJourneyStore.getState();
       const seg = st.segment;
       const segDesc = seg
-        ? seg.type === 'scene'
-          ? `scene ${SCENES[seg.index].id} p=${seg.progress.toFixed(3)}`
-          : `transition ${seg.index}->${seg.index + 1} p=${seg.progress.toFixed(3)}`
+        ? seg.type === 'intro'
+          ? `intro p=${seg.progress.toFixed(3)}`
+          : seg.type === 'scene'
+            ? `scene ${SCENES[seg.index].id} p=${seg.progress.toFixed(3)}`
+            : `transition ${seg.index}->${seg.index + 1} p=${seg.progress.toFixed(3)}`
         : '—';
       el.textContent = [
         `phase: ${st.phase}`,

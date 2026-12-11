@@ -27,6 +27,9 @@ export interface JourneyStore {
   hudVisible: boolean;
   /** raw segment info, updated every frame — read imperatively, do not render from it */
   segment: Segment | null;
+  /** scene/station ids the video layer should have mounted (changes rarely) */
+  videoFrom: string;
+  videoTo: string;
 
   set: (partial: Partial<JourneyStore>) => void;
   toggleAudio: () => void;
@@ -58,6 +61,8 @@ export const useJourneyStore = create<JourneyStore>((set, get) => ({
   fastTravelP: 0,
   hudVisible: false,
   segment: null,
+  videoFrom: 'station',
+  videoTo: SCENES[0].id,
 
   set: (partial) => set(partial),
   toggleAudio: () => {

@@ -3,6 +3,7 @@ import { Database, Binary, Table, Cloud, Code2, Brain, Globe, type LucideIcon } 
 import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
 import { skills } from '@/config/content';
+import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 2;
 
@@ -16,14 +17,14 @@ const ICONS: Record<string, LucideIcon> = {
   globe: Globe,
 };
 
-// fixed anchor positions for the six luggage tags (in --u units, % of window)
-const ANCHORS = [
-  { left: '8%', top: '18%' },
-  { left: '22%', top: '58%' },
-  { left: '40%', top: '14%' },
-  { left: '55%', top: '62%' },
-  { left: '70%', top: '20%' },
-  { left: '82%', top: '55%' },
+// tidy 3x2 grid on the right half — no more scattered anchors
+const GRID_POSITIONS = [
+  { left: '52%', top: '30%' },
+  { left: '68%', top: '30%' },
+  { left: '84%', top: '30%' },
+  { left: '52%', top: '55%' },
+  { left: '68%', top: '55%' },
+  { left: '84%', top: '55%' },
 ];
 
 export function Skills() {
@@ -56,18 +57,15 @@ export function Skills() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <div className="absolute left-[6%] top-[12%]">
-          <h2
-            data-el="heading"
-            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
-            style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
-          >
-            Skills
-          </h2>
-          <p data-el="sub" className="mt-[calc(var(--u)*1)] text-lg opacity-85">
-            The things I picked up along the way
-          </p>
-        </div>
+        <SceneHeading
+          eyebrow="Station 03 — Sunlit Meadow"
+          title="Skills"
+          sub="The things I picked up along the way"
+          accent="half toolbox, half treasure chest"
+          top="10%"
+          scrim="light"
+          tone="dark"
+        />
 
         {skills.map((skill, i) => {
           const Icon = ICONS[skill.icon] ?? Code2;
@@ -77,15 +75,15 @@ export function Skills() {
               key={skill.name}
               data-skill
               className="absolute"
-              style={{ ...ANCHORS[i], zIndex: isOpen ? 30 : 10 }}
+              style={{ ...GRID_POSITIONS[i % GRID_POSITIONS.length], zIndex: isOpen ? 30 : 10 }}
             >
               <button
                 onClick={() => setExpanded(isOpen ? null : i)}
                 onMouseEnter={() => setExpanded(i)}
                 className="flex items-center gap-2 rounded-2xl border px-5 py-3 backdrop-blur-xl transition-shadow"
                 style={{
-                  borderColor: 'rgba(255,255,255,0.18)',
-                  background: 'rgba(255,255,255,0.08)',
+                  borderColor: 'rgba(50,40,20,0.35)',
+                  background: 'rgba(255,252,240,0.55)',
                   backdropFilter: 'blur(14px)',
                   color: 'var(--c-text)',
                   boxShadow: isOpen ? '0 16px 48px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.3)',
@@ -93,15 +91,16 @@ export function Skills() {
                 aria-expanded={isOpen}
               >
                 <Icon size={18} style={{ color: 'var(--c-accent)' }} />
-                <span className="font-medium">{skill.name}</span>
+                <span className="max-w-[180px] truncate font-medium">{skill.name}</span>
               </button>
 
               {isOpen && (
                 <div
-                  className="absolute left-0 top-full z-40 mt-3 w-[320px] rounded-2xl border p-5 backdrop-blur-xl"
+                  className={`absolute top-full z-40 mt-3 w-[320px] rounded-2xl border p-5 backdrop-blur-xl ${i % 3 === 2 ? 'right-0' : 'left-0'}`}
                   style={{
-                    borderColor: 'rgba(255,255,255,0.18)',
-                    background: 'rgba(10,20,22,0.72)',
+                    borderColor: 'rgba(50,40,20,0.25)',
+                    background: 'rgba(20,26,24,0.88)',
+                    color: '#F6EBD0',
                     backdropFilter: 'blur(20px)',
                     animation: 'tag-pop 0.35s cubic-bezier(0.22,1,0.36,1)',
                   }}

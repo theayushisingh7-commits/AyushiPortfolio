@@ -116,7 +116,8 @@ export function ParticlesCanvas() {
       const dt = Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
-      const scene = SCENES[Math.min(seg.index, SCENES.length - 1)];
+      const idx = seg.type === 'intro' ? 0 : Math.max(0, Math.min(seg.index, SCENES.length - 1));
+      const scene = SCENES[idx];
       const targetType = scene.particles.type;
       const baseIntensity = scene.particles.intensity;
 

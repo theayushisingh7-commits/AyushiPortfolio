@@ -289,10 +289,12 @@ export const aboutCopy = {
 };
 
 export const homeCopy = {
-  welcome: 'WELCOME ABOARD',
+  welcome: 'Station 01 — Departure · Welcome aboard',
   name: 'Ayushi Singh',
   subtitle: 'CS student, builder of AI-powered tools and data stories',
   tagline: 'Every project is a destination. Every story is a stop along the way.',
+  story:
+    'The train does not ask where you are going — it asks who you are becoming. I am Ayushi: a developer, a storyteller, a serial platform-hopper. What follows is seven stops of the journey so far — the wild rides, the quiet platforms, the near-misses and the small miracles. All aboard.',
   scrollHint: 'Scroll to start the journey',
   beginLabel: 'Begin the journey',
   quickLabel: 'Quick view',

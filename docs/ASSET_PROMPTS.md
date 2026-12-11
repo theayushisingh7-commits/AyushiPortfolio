@@ -175,6 +175,38 @@ rhythmic passing wall lamps creating streaks of warm light, a faint glow
 ahead. Mysterious, transitional mood.
 ```
 
+## STEP 7 — Station intro (`station.png` → `station.mp4/.webm`)
+
+The journey now opens on a railway platform before the train leaves. Generate ONE keyframe, then animate it into an 8-second clip like the other scenes.
+
+```
+Hand-painted 2D illustration in a cinematic storybook style, soft painterly
+textures with visible brush strokes, layered atmospheric depth like a film
+matte painting, muted desaturated color palette, gentle film grain, dramatic
+but soft lighting, no text, no watermark, no people, no logos, wide 16:9
+landscape composition.
+
+Scene: a small countryside railway platform at golden hour, seen from the
+platform looking down the tracks. Warm amber sunset light rakes across the
+wooden platform boards. A vintage passenger train waits at the platform —
+seen slightly from the side, dark green and brass-colored, soft steam
+rising from underneath. A vintage hanging station sign and a lone lamp
+post glow warmly. Distant fields and a hazy tree line behind the train.
+Calm, anticipatory "about to depart" mood — this is the FIRST scene of the
+journey.
+
+Palette: deep amber-brown shadows, warm gold mids, soft peach highlights,
+muted teal accents on the train.
+```
+
+Save/convert as:
+- `public/media/posters/station.webp` (the still, cropped 16:9)
+- `public/media/video/station.mp4` + `station.webm` (8s, 24fps, slow gentle motion — steam drifting, light flicker)
+
+Audio is optional — the intro reuses the home ambience. If you want a dedicated one, generate `ambience-station.ogg` (soft platform ambience: distant birds, rail hum, wind).
+
+Until the clip exists the intro shows the poster with a styled CSS platform — nothing breaks.
+
 ## STEP 6 — Memories photos
 
 Use YOUR OWN real travel photos (never AI). For each: place, date, caption, 2–3 sentence story. 8–12 photos total.

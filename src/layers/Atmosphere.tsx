@@ -19,8 +19,13 @@ export function Atmosphere() {
       const seg = st.segment;
       if (!seg) return;
 
+      const idx = seg.type === 'intro' ? 0 : Math.max(0, seg.index);
       const j =
-        seg.type === 'transition' ? Math.min(seg.index + 1, SCENES.length - 1) : seg.index;
+        seg.type === 'transition'
+          ? seg.index === -1
+            ? 0
+            : Math.min(seg.index + 1, SCENES.length - 1)
+          : idx;
       // opacity of 'to' palette ramps 40%->60% of the transition
       const mix =
         seg.type === 'transition'
@@ -31,7 +36,7 @@ export function Atmosphere() {
               : (seg.progress - 0.4) / 0.2
           : 0;
 
-      const a = SCENES[seg.index];
+      const a = SCENES[idx];
       const b = SCENES[j];
       const pa = PALETTES[a.id];
       const pb = PALETTES[b.id];
