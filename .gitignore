@@ -10,14 +10,17 @@ ffmpeg.zip
 ffmpeg/
 .env
 .env.local
-public/media/video/*
-!public/media/video/.gitkeep
-public/media/posters/*
-!public/media/posters/.gitkeep
-public/media/audio/*
-!public/media/audio/.gitkeep
-public/media/photos/memories/*
-!public/media/photos/memories/.gitkeep
+# media is committed so GitHub Pages serves the real assets
+!public/media/video/
+!public/media/video/**
+!public/media/posters/
+!public/media/posters/**
+!public/media/audio/
+!public/media/audio/**
+!public/media/photos/
+!public/media/photos/**
+!public/media/interior/
+!public/media/interior/**
 debug-shots/
 tsconfig.tsbuildinfo
 *.tsbuildinfo
