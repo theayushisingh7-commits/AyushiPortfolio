@@ -178,6 +178,8 @@ export function Journey() {
   const board = () => {
     setBooted(true);
     useJourneyStore.setState({ booted: true, phase: 'scene' });
+    // the Board click is a user gesture — kick every video now
+    document.querySelectorAll('video').forEach((v) => v.play().catch(() => undefined));
     // start at home scene top
     engine?.scrollToProgress(0);
   };

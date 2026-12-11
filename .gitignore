@@ -18,3 +18,6 @@ public/media/audio/*
 !public/media/audio/.gitkeep
 public/media/photos/memories/*
 !public/media/photos/memories/.gitkeep
+debug-shots/
+tsconfig.tsbuildinfo
+*.tsbuildinfo

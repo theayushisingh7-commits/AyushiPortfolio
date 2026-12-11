@@ -150,14 +150,20 @@ export function GlassShader() {
       u.uFrost.value = glass.frost * scale;
       u.uFog.value = glass.fog * scale;
       u.uWind.value = 0.4 + Math.min(1, Math.abs(st.scrollVelocity) * 30);
-      renderer.render({ scene: mesh });
+      try {
+        renderer.render({ scene: mesh });
+      } catch {
+        canvas.style.display = 'none';
+        cancelAnimationFrame(raf);
+      }
     };
     raf = requestAnimationFrame(tick);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener('resize', resize);
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      // NOTE: do not loseContext() here — StrictMode remounts reuse the canvas
+      // and a lost context can never be recovered.
     };
   }, []);
 

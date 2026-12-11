@@ -42,27 +42,39 @@ export const VideoStage = forwardRef<VideoStageHandle, Props>(function VideoStag
   useEffect(() => {
     const a = aRef.current;
     const b = bRef.current;
-    if (!a || !b) return;
+    if (!a) return;
     a.playbackRate = stateRef.current.rate;
-    b.playbackRate = stateRef.current.rate;
+    if (b) b.playbackRate = stateRef.current.rate;
+
     const tryPlay = () => {
+      // play() is safe to call at any readyState — it starts once data arrives
       a.play().catch(() => {
         stateRef.current.failed = true;
         if (posterRef.current) posterRef.current.style.opacity = '1';
       });
+      b?.play().catch(() => undefined);
     };
-    if (a.readyState >= 2) tryPlay();
-    else a.addEventListener('canplay', tryPlay, { once: true });
-    b.addEventListener('error', () => {
-      stateRef.current.failed = true;
-    });
+    tryPlay();
+    // retry on later readiness/interaction events in case the first attempt
+    // raced the loader or an autoplay policy check
+    const events = ['canplay', 'loadeddata', 'playing', 'click', 'touchstart'];
+    events.forEach((ev) => a.addEventListener(ev, tryPlay));
+    const retry = setTimeout(tryPlay, 1500);
+    const retry2 = setTimeout(tryPlay, 4000);
+
     a.addEventListener('error', () => {
       stateRef.current.failed = true;
       if (posterRef.current) posterRef.current.style.opacity = '1';
     });
+    b?.addEventListener('error', () => {
+      stateRef.current.failed = true;
+    });
     return () => {
       a.pause();
-      b.pause();
+      b?.pause();
+      clearTimeout(retry);
+      clearTimeout(retry2);
+      events.forEach((ev) => a.removeEventListener(ev, tryPlay));
     };
   }, []);
 
