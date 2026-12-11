@@ -6,7 +6,7 @@ import '@fontsource/fraunces/600.css';
 import '@fontsource/dm-sans/300.css';
 import '@fontsource/dm-sans/400.css';
 import '@fontsource/dm-sans/500.css';
-import '@fontsource/space-mono/400.css';
+import '@fontsource/special-elite/400.css';
 import '@fontsource/caveat/400.css';
 import '@fontsource/caveat/600.css';
 import './styles/globals.css';

@@ -12,6 +12,7 @@ export interface Profile {
   tagline: string;
   bio: string;
   email: string;
+  phone: string;
   socials: { label: string; url: string }[];
   resumeUrl: string;
   countriesVisited: number;
@@ -32,6 +33,7 @@ export interface ExperienceItem {
   company: string;
   start: string;
   end: string;
+  location?: string;
   bullets: string[];
   tech: string[];
 }
@@ -59,152 +61,153 @@ export interface Memory {
 }
 
 export const profile: Profile = {
-  name: 'Ayushi',
+  name: 'Ayushi Singh',
   initials: 'AS',
-  role: 'Software Developer',
-  city: 'Ghaziabad, India',
+  role: 'Computer Science Student & Developer',
+  city: 'Etawah, Uttar Pradesh, India',
   tagline: 'Every project is a destination. Every story is a stop along the way.',
-  bio: 'I build data pipelines, web experiences and small tools that make messy problems a little clearer. I like trains, terraced fields, old books and code that reads like prose.',
-  email: 'ayushi@example.com', // OWNER INPUT
+  bio: 'CS undergrad at GLA University building ML-powered apps and data tools — from conversational BI systems to pronunciation AI. 200+ LeetCode problems solved, HackerEarth Elite.',
+  email: 'the.ayushi.singh7@gmail.com',
+  phone: '+91 8650635083',
   socials: [
-    { label: 'GitHub', url: 'https://github.com/' }, // OWNER INPUT
-    { label: 'LinkedIn', url: 'https://linkedin.com/' }, // OWNER INPUT
-    { label: 'Email', url: 'mailto:ayushi@example.com' },
+    { label: 'GitHub', url: 'https://github.com/theayushisingh7-commits' },
+    { label: 'LinkedIn', url: 'https://linkedin.com/in/ayushi-singh77' },
+    { label: 'Email', url: 'mailto:the.ayushi.singh7@gmail.com' },
   ],
   resumeUrl: '/resume/resume.pdf',
-  countriesVisited: 0, // OWNER INPUT
+  countriesVisited: 8, // OWNER INPUT — real count from memories list
   yearsExperience: 0, // OWNER INPUT
 };
 
 export const skills: Skill[] = [
   {
-    name: 'Data Engineering',
-    icon: 'database',
-    description: 'Building reliable pipelines that move data from source to insight.',
-    years: 0,
-    projects: 0,
-    tools: ['Spark', 'Airflow', 'Kafka', 'dbt'],
-  },
-  {
-    name: 'DSA',
-    icon: 'binary',
-    description: 'Thinking in structures and algorithms to keep code fast and honest.',
-    years: 0,
-    projects: 0,
-    tools: ['C++', 'Python', 'LeetCode'],
-  },
-  {
-    name: 'SQL',
-    icon: 'table',
-    description: 'Querying, modeling and tuning data at any scale.',
-    years: 0,
-    projects: 0,
-    tools: ['PostgreSQL', 'BigQuery', 'Snowflake'],
-  },
-  {
-    name: 'Cloud and AWS',
-    icon: 'cloud',
-    description: 'Deploying and operating workloads on the cloud, mostly AWS.',
-    years: 0,
-    projects: 0,
-    tools: ['EC2', 'S3', 'Lambda', 'RDS', 'Terraform'],
-  },
-  {
-    name: 'Web Development',
+    name: 'Programming',
     icon: 'code',
-    description: 'Crafting fast, accessible interfaces people enjoy using.',
-    years: 0,
-    projects: 0,
-    tools: ['React', 'TypeScript', 'Node.js', 'Tailwind'],
+    description: 'Core languages and CS fundamentals — 200+ LeetCode problems solved.',
+    years: 4,
+    projects: 3,
+    tools: ['C', 'C++', 'Java', 'Python', 'JavaScript', 'TypeScript'],
   },
   {
-    name: 'Machine Learning',
+    name: 'Full-Stack Web',
+    icon: 'globe',
+    description: 'Building fast, accessible interfaces and the APIs behind them.',
+    years: 3,
+    projects: 3,
+    tools: ['React', 'Node.js', 'Express', 'FastAPI', 'Tailwind', 'Bootstrap'],
+  },
+  {
+    name: 'Machine Learning & AI',
     icon: 'brain',
-    description: 'Turning data into models that solve real problems.',
-    years: 0,
+    description: 'Models that turn data into decisions — from churn prediction to pronunciation scoring.',
+    years: 2,
+    projects: 2,
+    tools: ['scikit-learn', 'XGBoost', 'NLU pipelines', 'NLP', 'Computer Vision'],
+  },
+  {
+    name: 'Data & Analytics',
+    icon: 'database',
+    description: 'Analyzing messy real-world datasets into decisions that stick.',
+    years: 1,
+    projects: 2,
+    tools: ['SQL', 'Pandas', 'Excel', 'MongoDB', 'Matplotlib'],
+  },
+  {
+    name: 'Cloud & DevOps',
+    icon: 'cloud',
+    description: 'Deploying and operating workloads across clouds.',
+    years: 1,
+    projects: 1,
+    tools: ['AWS', 'Azure', 'EC2', 'S3', 'Git', 'GitHub'],
+  },
+  {
+    name: 'DSA & Problem Solving',
+    icon: 'binary',
+    description: 'Thinking in structures and algorithms — HackerEarth Elite, top HackerRank ratings.',
+    years: 3,
     projects: 0,
-    tools: ['Python', 'scikit-learn', 'PyTorch'],
+    tools: ['LeetCode', 'HackerRank', 'HackerEarth', 'CodeHelp'],
   },
 ];
 
 export const experience: ExperienceItem[] = [
   {
-    role: 'Software Developer',
-    company: 'Placeholder Corp',
-    start: '2023',
-    end: 'Present',
-    bullets: [
-      'Shipped data pipelines serving analytics for the core product.',
-      'Reduced report generation time by automating nightly jobs.',
-      'Mentored two junior engineers on code review and testing.',
-    ],
-    tech: ['Python', 'SQL', 'AWS'],
-  },
-  {
     role: 'Data Analyst Intern',
-    company: 'Placeholder Labs',
-    start: '2022',
-    end: '2023',
+    company: 'Polycab India Limited',
+    start: 'May 2026',
+    end: 'Jul 2026',
+    location: 'Noida, India',
     bullets: [
-      'Built dashboards that replaced weekly manual reporting.',
-      'Cleaned and modeled messy event data for the data team.',
-      'Documented queries and pipelines for handoff.',
+      'Analyzed a 150,000-record B2B CRM sales-pipeline dataset across 25 branches, building branch-wise MTD/YTD conversion tracking and flagging 7,000+ aged opportunities stuck at invoicing.',
+      'Conducted product-category win/loss and sales-rep performance analysis to guide product, pricing, and coaching decisions.',
+      'Built a weighted ranking model and interactive dashboards; developed a Logistic Regression classifier (76.6% accuracy) on a healthcare prediction task.',
+      'Extended the internship into a full-stack AI-powered Sales Intelligence system (FastAPI, React, Three.js) with natural-language BI querying.',
     ],
-    tech: ['SQL', 'Tableau', 'Python'],
+    tech: ['Python', 'Pandas', 'scikit-learn', 'FastAPI', 'React', 'Excel'],
   },
   {
-    role: 'Freelance Web Developer',
-    company: 'Independent',
-    start: '2021',
-    end: '2022',
+    role: 'Campus Ambassador',
+    company: 'Entrepreneurship Development Cell, IIT Delhi',
+    start: '2024',
+    end: 'Present',
+    location: 'Remote',
     bullets: [
-      'Delivered small business sites and internal tools.',
-      'Learned to scope, estimate and ship on a deadline.',
-      'Started this portfolio — a love letter to the road.',
+      'Represent E-Cell, IIT Delhi — spreading startup culture and entrepreneurial events on campus.',
+      'Organized and promoted workshops, pitch events, and founder interactions.',
     ],
-    tech: ['React', 'Node.js', 'PostgreSQL'],
+    tech: ['Community', 'Events', 'Public Speaking'],
+  },
+  {
+    role: 'B.Tech Computer Science',
+    company: 'GLA University',
+    start: '2023',
+    end: '2027',
+    location: 'Mathura, India',
+    bullets: [
+      'Pursuing B.Tech in Computer Science.',
+      'HackerEarth Elite Badge, top HackerRank ratings, 200+ LeetCode problems solved.',
+      'Certifications: Data Analyst (Polycab), Full Stack with Generative AI (W3), DSA (CodeHelp), Linux for AI Engineers (Udemy).',
+    ],
+    tech: ['DSA', 'ML', 'Full-Stack'],
   },
 ];
 
 export const projects: Project[] = [
   {
-    id: 'pipeline-ops',
-    title: 'Pipeline Ops',
-    summary: 'An orchestration dashboard for batch data jobs.',
+    id: 'sales-intelligence',
+    title: 'AI Sales Intelligence & Conversational BI',
+    summary: 'Ask questions in plain English, get live 3D analytics answers.',
     description:
-      'A small internal tool that visualizes Airflow DAG runs, surfaces failures fast, and lets operators retry jobs without SSH.',
+      'End-to-end conversational BI system over a 150K-row B2B CRM dataset. Converts natural-language questions into exact answers with live Three.js visualizations, session memory for follow-ups, and a deterministic 6-module analytics engine instead of hallucinated numbers.',
     role: 'Solo developer',
-    outcome: 'Cut mean time to detect failed jobs from hours to minutes.',
-    tech: ['React', 'Python', 'Airflow', 'PostgreSQL'],
-    category: 'Data',
-    links: [
-      { label: 'GitHub', url: 'https://github.com/' },
-      { label: 'Live demo', url: '#' },
-    ],
-  },
-  {
-    id: 'fare-split',
-    title: 'Fare Split',
-    summary: 'Split group travel costs fairly, offline-first.',
-    description:
-      'A progressive web app for splitting travel expenses among friends. Works offline, syncs when back online, exports to CSV.',
-    role: 'Solo developer',
-    outcome: 'Used on three group trips; 40+ installs.',
-    tech: ['TypeScript', 'React', 'IndexedDB'],
-    category: 'Web',
-    links: [{ label: 'GitHub', url: 'https://github.com/' }],
-  },
-  {
-    id: 'delay-predictor',
-    title: 'Delay Predictor',
-    summary: 'Predict train arrival delays from historical patterns.',
-    description:
-      'A regression model trained on years of timetable and delay data, wrapped in a tiny API that returns a delay probability.',
-    role: 'ML engineer',
-    outcome: 'Reached 78% accuracy on held-out months.',
-    tech: ['Python', 'scikit-learn', 'FastAPI'],
+    outcome: 'Natural-language querying over real CRM data with auditable, accurate insights.',
+    tech: ['Python', 'FastAPI', 'SQLite', 'React', 'Three.js'],
     category: 'ML',
-    links: [{ label: 'GitHub', url: 'https://github.com/' }],
+    links: [{ label: 'GitHub', url: 'https://github.com/theayushisingh7-commits' }],
+  },
+  {
+    id: 'pronounce-ai',
+    title: 'Pronounce.AI',
+    summary: 'Real-time AI feedback on how accurately you pronounce words.',
+    description:
+      'AI pronunciation evaluation system that analyzes user speech and gives real-time accuracy feedback. Audio preprocessing for noisy real-world input, phoneme- and text-level similarity comparison to pinpoint specific errors.',
+    role: 'Solo developer',
+    outcome: 'MVP designed for real-world usability and scalability.',
+    tech: ['Python', 'TypeScript', 'JavaScript', 'HTML', 'CSS'],
+    category: 'ML',
+    links: [{ label: 'GitHub', url: 'https://github.com/theayushisingh7-commits' }],
+  },
+  {
+    id: 'churn-predictor',
+    title: 'Customer Churn Prediction',
+    summary: 'XGBoost model deployed as a real-time prediction API.',
+    description:
+      'End-to-end churn prediction pipeline — preprocessing, feature engineering, model comparison — selecting XGBoost on Accuracy, F1, and ROC-AUC. Deployed as a FastAPI REST API with a /predict endpoint wired to a React front end.',
+    role: 'Solo developer',
+    outcome: 'Trained model serving real-time churn predictions and probability scores.',
+    tech: ['Python', 'XGBoost', 'FastAPI', 'React'],
+    category: 'Data',
+    links: [{ label: 'GitHub', url: 'https://github.com/theayushisingh7-commits' }],
   },
 ];
 
@@ -281,14 +284,14 @@ export const aboutCopy = {
   basedIn: 'BASED IN',
   loves: 'LOVES',
   currently: 'CURRENTLY',
-  lovesValue: 'travel, coding, books, sunsets, collecting postcards', // OWNER INPUT
-  currentlyValue: 'shipping small tools and riding slow trains', // OWNER INPUT
+  lovesValue: 'late-night debugging, train windows, chai, mountain views', // OWNER INPUT
+  currentlyValue: 'building AI-powered tools and riding slow trains', // OWNER INPUT
 };
 
 export const homeCopy = {
   welcome: 'WELCOME ABOARD',
-  name: 'Ayushi',
-  subtitle: 'Software Developer, explorer of ideas and places',
+  name: 'Ayushi Singh',
+  subtitle: 'CS student, builder of AI-powered tools and data stories',
   tagline: 'Every project is a destination. Every story is a stop along the way.',
   scrollHint: 'Scroll to start the journey',
   beginLabel: 'Begin the journey',

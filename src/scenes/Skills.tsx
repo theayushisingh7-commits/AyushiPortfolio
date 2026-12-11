@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Database, Binary, Table, Cloud, Code2, Brain, type LucideIcon } from 'lucide-react';
+import { Database, Binary, Table, Cloud, Code2, Brain, Globe, type LucideIcon } from 'lucide-react';
 import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
 import { skills } from '@/config/content';
@@ -13,6 +13,7 @@ const ICONS: Record<string, LucideIcon> = {
   cloud: Cloud,
   code: Code2,
   brain: Brain,
+  globe: Globe,
 };
 
 // fixed anchor positions for the six luggage tags (in --u units, % of window)
@@ -58,7 +59,7 @@ export function Skills() {
         <div className="absolute left-[6%] top-[12%]">
           <h2
             data-el="heading"
-            className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-none"
+            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
             style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
           >
             Skills

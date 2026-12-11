@@ -62,7 +62,7 @@ export function Memories() {
         <div className="absolute left-[5%] top-[8%]">
           <h2
             data-el="heading"
-            className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-none"
+            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
             style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.7)' }}
           >
             Memories
@@ -180,7 +180,7 @@ function MemoryLightbox({
           alt={memory.place}
           className="mt-4 aspect-[3/2] w-full rounded-lg object-cover"
         />
-        <h3 className="font-display mt-4 text-2xl">{memory.place}</h3>
+        <h3 className="font-display text-3d mt-4 text-2xl">{memory.place}</h3>
         <p className="font-mono text-xs uppercase tracking-widest opacity-60">{memory.date}</p>
         <p className="mt-1 font-hand text-xl opacity-90">{memory.caption}</p>
         <p className="mt-3 leading-relaxed opacity-85">{memory.story}</p>

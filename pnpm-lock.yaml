@@ -197,6 +197,9 @@ importers:
       '@fontsource/space-mono':
         specifier: ^5.2.0
         version: 5.3.1
+      '@fontsource/special-elite':
+        specifier: ^5.3.1
+        version: 5.3.1
       gsap:
         specifier: ^3.13.0
         version: 3.15.1
@@ -585,6 +588,9 @@ packages:
 
   '@fontsource/space-mono@5.3.1':
     resolution: {integrity: sha512-9GvOsaKXmry6gyltiNRn9fziPrYSHnAL6icqdl5KSujwjFFLaaaBjjSpZHg93LLYeoO9CQTTGpq+BH/bTmifDw==}
+
+  '@fontsource/special-elite@5.3.1':
+    resolution: {integrity: sha512-FhXVJhNc+h6NCekbrLItM74x7maX1qg0PxCYVjJ9E20a5O6qqXJcH9BMvzoZlt3Cha9+y0Yio7rTsGerK5eTQA==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2094,6 +2100,8 @@ snapshots:
   '@fontsource/fraunces@5.3.1': {}
 
   '@fontsource/space-mono@5.3.1': {}
+
+  '@fontsource/special-elite@5.3.1': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

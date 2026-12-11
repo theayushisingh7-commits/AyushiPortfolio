@@ -40,7 +40,7 @@ export function Experience() {
         <div className="absolute left-[5%] top-[10%]">
           <h2
             data-el="heading"
-            className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-none"
+            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
             style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
           >
             Experience
@@ -132,13 +132,14 @@ function StationCard({ item, index }: { item: ExperienceItem; index: number }) {
       }}
     >
       <div className="flex items-baseline justify-between gap-4">
-        <h3 className="font-display text-2xl">{item.role}</h3>
+        <h3 className="font-display text-3d text-2xl">{item.role}</h3>
         <span className="font-mono text-xs uppercase tracking-widest opacity-70">
           {item.start} — {item.end}
         </span>
       </div>
       <p className="mt-1 text-sm font-medium" style={{ color: 'var(--c-accent)' }}>
         {item.company}
+        {item.location ? <span className="opacity-70"> · {item.location}</span> : null}
       </p>
       <ul className="mt-3 space-y-1.5 text-sm opacity-85">
         {item.bullets.map((b) => (

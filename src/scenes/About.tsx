@@ -46,7 +46,7 @@ export function About() {
           >
             <h2
               data-el="heading"
-              className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-none"
+              className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
               style={{ letterSpacing: '-0.01em' }}
             >
               {aboutCopy.heading}

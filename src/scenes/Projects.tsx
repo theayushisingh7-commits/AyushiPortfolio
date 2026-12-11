@@ -42,7 +42,7 @@ export function Projects() {
         <div className="absolute left-[5%] top-[10%]">
           <h2
             data-el="heading"
-            className="font-display text-[clamp(2.5rem,6vw,5rem)] leading-none"
+            className="font-display text-3d-light text-[clamp(2.5rem,6vw,5rem)] leading-none"
             style={{ letterSpacing: '-0.01em', textShadow: '0 2px 24px rgba(0,0,0,0.6)' }}
           >
             Projects
@@ -140,7 +140,7 @@ function TicketCard({
           {project.category}
         </p>
       </div>
-      <h3 className="font-display mt-1 text-xl">{project.title}</h3>
+      <h3 className="font-display text-3d mt-1 text-xl">{project.title}</h3>
       <p className="mt-1 text-sm leading-snug opacity-80">{project.summary}</p>
       <div className="mt-3 flex flex-wrap gap-1.5">
         {project.tech.slice(0, 3).map((t) => (
@@ -173,7 +173,7 @@ function ProjectModal({ project, onClose }: { project: Project; onClose: () => v
         <p className="font-mono text-[10px] uppercase tracking-[0.3em]" style={{ color: 'var(--c-accent)' }}>
           Journey log · {project.category}
         </p>
-        <h3 className="font-display mt-2 text-3xl">{project.title}</h3>
+        <h3 className="font-display text-3d mt-2 text-3xl">{project.title}</h3>
         <p className="mt-3 leading-relaxed opacity-85">{project.description}</p>
         <div className="mt-5 grid grid-cols-2 gap-4 text-sm">
           <div>

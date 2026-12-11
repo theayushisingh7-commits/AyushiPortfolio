@@ -96,7 +96,7 @@ export function Contact() {
         <div className="absolute left-[6%] top-[12%] w-[36%]">
           <h2
             data-el="heading"
-            className="font-display text-[clamp(2.2rem,5vw,4rem)] leading-[1.05]"
+            className="font-display text-3d-light text-[clamp(2.2rem,5vw,4rem)] leading-[1.05]"
             style={{ letterSpacing: '-0.01em' }}
           >
             Let&rsquo;s plan the next journey together

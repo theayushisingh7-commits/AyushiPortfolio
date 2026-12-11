@@ -71,7 +71,7 @@ export function Quick() {
             <p className="font-mono text-xs uppercase tracking-[0.3em] text-amber-200">
               {homeCopy.welcome}
             </p>
-            <h1 className="font-display mt-4 text-6xl leading-none md:text-8xl">{profile.name}</h1>
+            <h1 className="font-display text-3d-light mt-4 text-6xl leading-none md:text-8xl">{profile.name}</h1>
             <p className="mt-4 max-w-xl text-lg opacity-90">{profile.role} · {profile.city}</p>
             <p className="mt-2 max-w-xl opacity-75">{homeCopy.tagline}</p>
             <Link
@@ -208,7 +208,7 @@ export function Quick() {
         >
           <div className="absolute inset-0 bg-black/70" />
           <div className="relative mx-auto max-w-3xl px-6 py-24 text-center">
-            <h2 className="font-display text-4xl md:text-5xl">
+            <h2 className="font-display text-3d-light text-4xl md:text-5xl">
               Let&rsquo;s plan the next journey together
             </h2>
             <p className="mt-3 opacity-80">{profile.email}</p>
@@ -271,7 +271,7 @@ function Section({
     >
       <div className="absolute inset-0 bg-black/72" />
       <div className="relative mx-auto max-w-5xl px-6 py-24">
-        <h2 className="font-display text-4xl md:text-5xl">{heading}</h2>
+        <h2 className="font-display text-3d-light text-4xl md:text-5xl">{heading}</h2>
         {sub && <p className="mt-2 text-lg opacity-75">{sub}</p>}
         <div className="mt-10">{children}</div>
       </div>

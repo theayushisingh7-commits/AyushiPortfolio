@@ -75,7 +75,7 @@ export function Home() {
             </p>
             <h1
               data-el="name"
-              className="font-display mt-[calc(var(--u)*1)] text-[clamp(3.5rem,9vw,8rem)] leading-[0.95]"
+              className="font-display text-3d-light mt-[calc(var(--u)*1)] text-[clamp(3.5rem,9vw,8rem)] leading-[0.95]"
               style={{ letterSpacing: '-0.01em' }}
             >
               {homeCopy.name}
