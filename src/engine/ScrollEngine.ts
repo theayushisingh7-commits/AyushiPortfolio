@@ -19,7 +19,8 @@ const VELOCITY_WINDOW = 8; // frames
 export function createScrollEngine(): ScrollEngineHandle {
   const store = useJourneyStore;
 
-  let vhPx = window.innerHeight;
+  // vhPx = pixels per 1vh (innerHeight / 100); scene lengths are in vh units
+  let vhPx = window.innerHeight / 100;
   let layout = buildLayout(vhPx);
 
   // spacer height is set by React via CSS; ensure ScrollTrigger sees it
@@ -92,7 +93,7 @@ export function createScrollEngine(): ScrollEngineHandle {
   rafId = requestAnimationFrame(frame);
 
   const onResize = () => {
-    vhPx = window.innerHeight;
+    vhPx = window.innerHeight / 100;
     layout = buildLayout(vhPx);
     ScrollTrigger.refresh();
   };

@@ -12,3 +12,4 @@ Per the spec, DECIDED items are final; any deviation or ambiguous choice is reco
 | 2026-12-11 | BrowserRouter instead of HashRouter | Spec uses `#about`-style scene hashes; HashRouter would treat them as routes |
 | 2026-12-11 | Passport stamp icon for Projects = Mountain (spec said "cactus", not in lucide) | Closest available metaphor for the desert scene |
 | 2026-12-11 | Tailwind arbitrary units `[Nu]` avoided; `--u` applied via `calc(var(--u)*N)` | `[Nu]` is not a valid CSS unit |
+| 2026-12-11 | Art direction pivot: realistic footage → hand-painted 2D storybook style with fantasy-inflected worlds | Owner request; overrides spec §1.2 "realism over fantasy". Tech stack, palettes and scene structure unchanged — only asset prompts differ. Owner generates images via ChatGPT (free tier). |
