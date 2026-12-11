@@ -8,15 +8,16 @@ import * as THREE from 'three';
  * video shows through untouched. Replaces the keyed frame.png approach.
  */
 
-// window aperture in world units (at z = 0)
-const WIN = { x0: -2.45, x1: 2.45, y0: -1.12, y1: 1.28 };
+// window aperture in world units (at z = 0) — generous opening so the
+// scene video fills most of the viewport like a real carriage window
+const WIN = { x0: -3.3, x1: 3.3, y0: -1.5, y1: 1.62 };
 const WIN_CX = (WIN.x0 + WIN.x1) / 2;
 const WIN_CY = (WIN.y0 + WIN.y1) / 2;
 const WIN_W = WIN.x1 - WIN.x0;
 const WIN_H = WIN.y1 - WIN.y0;
 
-const wood = new THREE.MeshStandardMaterial({ color: '#2e1f14', roughness: 0.82, metalness: 0.05 });
-const woodDark = new THREE.MeshStandardMaterial({ color: '#1d130c', roughness: 0.9, metalness: 0.02 });
+const wood = new THREE.MeshStandardMaterial({ color: '#4a3320', roughness: 0.8, metalness: 0.05 });
+const woodDark = new THREE.MeshStandardMaterial({ color: '#33241a', roughness: 0.85, metalness: 0.03 });
 const brass = new THREE.MeshStandardMaterial({ color: '#9a7440', roughness: 0.32, metalness: 0.85 });
 const fabric = new THREE.MeshStandardMaterial({
   color: '#4a1f22',
@@ -97,7 +98,7 @@ function WindowFrame() {
 /** Heavy curtain on the left side, slightly parted. */
 function Curtain() {
   return (
-    <group position={[-3.4, 0.2, -0.9]} rotation={[0, 0.18, 0]}>
+    <group position={[-4.7, 0.2, -0.9]} rotation={[0, 0.18, 0]}>
       <mesh material={fabric}>
         <boxGeometry args={[1.5, 4.6, 0.06]} />
       </mesh>
@@ -130,7 +131,7 @@ function TableSet() {
     }
   });
   return (
-    <group position={[1.9, -1.75, 1.6]} rotation={[-0.06, -0.15, 0]}>
+    <group position={[2.1, -2.3, 1.7]} rotation={[-0.06, -0.15, 0]}>
       {/* table top */}
       <mesh position={[0, 0.42, 0]} material={wood}>
         <boxGeometry args={[2.4, 0.09, 1.0]} />
@@ -201,11 +202,13 @@ export function TrainInterior3D() {
       <Canvas
         camera={{ position: [0, 0.1, 5.2], fov: 40, near: 0.1, far: 40 }}
         gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
+        onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
         dpr={[1, 1.5]}
         style={{ position: 'absolute', inset: 0 }}
       >
-        <ambientLight intensity={0.35} color="#8fa3c0" />
-        <directionalLight position={[0, 2, 6]} intensity={0.5} color="#cfe0ff" />
+        <ambientLight intensity={0.7} color="#a8bdd8" />
+        <directionalLight position={[0, 2, 6]} intensity={0.9} color="#d8e6ff" />
+        <pointLight position={[0, 0.4, 2.5]} intensity={0.8} color="#ffd9a8" distance={8} decay={2} />
         <SwayGroup>
           <Walls />
           <WindowFrame />

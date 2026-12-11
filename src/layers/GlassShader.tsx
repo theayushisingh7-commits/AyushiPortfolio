@@ -93,7 +93,7 @@ export function GlassShader() {
 
     let renderer: Renderer;
     try {
-      renderer = new Renderer({ canvas, dpr: 1 });
+      renderer = new Renderer({ canvas, dpr: 1, alpha: true });
     } catch {
       canvas.style.display = 'none';
       return;
@@ -103,6 +103,8 @@ export function GlassShader() {
       canvas.style.display = 'none';
       return;
     }
+    // overlay shader: clear to fully transparent so it never blacks out the scene
+    gl.clearColor(0, 0, 0, 0);
 
     const program = new Program(gl, {
       vertex: VERT,
