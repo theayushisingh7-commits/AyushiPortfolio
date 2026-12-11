@@ -2,6 +2,13 @@ import { create } from 'zustand';
 import type { Phase } from '@/config/tokens';
 import { SCENES } from '@/config/scenes.config';
 import type { Segment } from '@/engine/segments';
+import type { ScrollEngineHandle } from '@/engine/ScrollEngine';
+
+declare global {
+  interface Window {
+    __scrollEngine: ScrollEngineHandle | null;
+  }
+}
 
 export interface JourneyStore {
   phase: Phase;
@@ -25,6 +32,7 @@ export interface JourneyStore {
   toggleAudio: () => void;
   setModal: (id: string | null) => void;
   resetScroll: () => void;
+  navigate: (index: number) => void;
 }
 
 const prefersReduced =
@@ -59,6 +67,39 @@ export const useJourneyStore = create<JourneyStore>((set, get) => ({
   },
   setModal: (id) => set({ activeModal: id }),
   resetScroll: () => set({ sceneIndex: 0, sceneProgress: 0, globalProgress: 0 }),
+  navigate: (index) => {
+    const engine = window.__scrollEngine;
+    if (!engine) return;
+    const st = get();
+    if (st.fastTravelTarget !== null) return;
+    if (index === st.sceneIndex) return;
+
+    import('@/audio/AudioManager').then(({ audio }) => audio.playFx('whoosh'));
+    set({ phase: 'fast-travel', fastTravelTarget: index, fastTravelP: 0 });
+
+    const proxy = { p: 0 };
+    const jumped = { done: false };
+    import('gsap').then(({ default: gsap }) => {
+      gsap.to(proxy, {
+        p: 1,
+        duration: 1.4,
+        ease: 'power1.inOut',
+        onUpdate: () => {
+          set({ fastTravelP: proxy.p });
+          if (!jumped.done && proxy.p >= 0.5) {
+            jumped.done = true;
+            const y = engine.layout.sceneStart[index];
+            engine.scrollToProgress(y);
+            history.replaceState(null, '', `#${SCENES[index].id}`);
+            import('@/audio/AudioManager').then(({ audio }) => audio.playFx('brakes'));
+          }
+        },
+        onComplete: () => {
+          set({ phase: 'scene', fastTravelTarget: null, fastTravelP: 0 });
+        },
+      });
+    });
+  },
 }));
 
 export const SCENE_COUNT = SCENES.length;

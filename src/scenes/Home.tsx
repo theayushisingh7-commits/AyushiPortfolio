@@ -13,43 +13,43 @@ export function Home() {
       q('[data-el="welcome"]'),
       { opacity: 0, y: 24 },
       { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
-      0.02,
+      1.76,
     )
       .fromTo(
         q('[data-el="name"]'),
         { opacity: 0, y: 60 },
         { opacity: 1, y: 0, duration: 0.2, ease: 'power3.out' },
-        0.06,
+        1.80,
       )
       .fromTo(
         q('[data-el="subtitle"]'),
         { opacity: 0, y: 30 },
         { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out' },
-        0.14,
+        1.88,
       )
       .fromTo(
         q('[data-el="tagline"]'),
         { opacity: 0 },
         { opacity: 1, duration: 0.12 },
-        0.22,
+        1.96,
       )
       .fromTo(
         q('[data-el="hint"]'),
         { opacity: 0 },
         { opacity: 1, duration: 0.1 },
-        0.3,
+        2.04,
       )
       .fromTo(
         q('[data-el="buttons"]'),
         { opacity: 0, y: 20 },
         { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
-        0.34,
+        2.08,
       )
       .fromTo(
         q('[data-el="pass"]'),
         { opacity: 0, y: 40, rotate: 6 },
         { opacity: 1, y: 0, rotate: -2, duration: 0.18, ease: 'power3.out' },
-        0.25,
+        1.99,
       );
   });
 

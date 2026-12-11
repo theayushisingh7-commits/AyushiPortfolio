@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import gsap from 'gsap';
 import { useJourneyStore } from '@/state/useJourneyStore';
 import { createScrollEngine, type ScrollEngineHandle } from '@/engine/ScrollEngine';
+
+declare global {
+  interface Window {
+    __scrollEngine: ScrollEngineHandle | null;
+  }
+}
 import { computeSway, railJitter } from '@/engine/sway';
 import { syncPreload } from '@/engine/preload';
 import { SCENES } from '@/config/scenes.config';
@@ -9,8 +14,7 @@ import { audio } from '@/audio/AudioManager';
 import { VideoLayer } from '@/layers/VideoLayer';
 import { Atmosphere } from '@/layers/Atmosphere';
 import { ParticlesCanvas } from '@/layers/ParticlesCanvas';
-import { GlassShader } from '@/layers/GlassShader';
-import { CarriageFrame } from '@/layers/CarriageFrame';
+import { BogeyIntro } from '@/layers/BogeyIntro';
 import { GrainVignette } from '@/layers/GrainVignette';
 import { Home } from '@/scenes/Home';
 import { About } from '@/scenes/About';
@@ -24,19 +28,17 @@ import { PassportTracker } from '@/ui/PassportTracker';
 import { SkipButton } from '@/ui/SkipButton';
 import { SoundToggle } from '@/ui/SoundToggle';
 import { Loader } from '@/ui/Loader';
-import { TransitionOverlay } from '@/ui/TransitionOverlay';
+import { StationTransition } from '@/layers/StationTransition';
 import { DebugHud } from '@/ui/DebugHud';
 
 const SCENE_COMPONENTS = [Home, About, Skills, Experience, Projects, Memories, Contact];
 
 export function Journey() {
   const [engine, setEngine] = useState<ScrollEngineHandle | null>(null);
-  const reducedMotion = useJourneyStore((s) => s.reducedMotion);
   const [booted, setBooted] = useState(false);
   const spacerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const rigRef = useRef<HTMLDivElement>(null); // L0-L3 sway group
-  const frameRef = useRef<HTMLDivElement>(null); // L4
   const contentRef = useRef<HTMLDivElement>(null); // L5
   const mouse = useRef({ x: 0, y: 0 });
   const hashDone = useRef(false);
@@ -47,7 +49,11 @@ export function Journey() {
     if (!el) return;
     const eng = createScrollEngine();
     setEngine(eng);
-    return () => eng.destroy();
+    window.__scrollEngine = eng;
+    return () => {
+      eng.destroy();
+      window.__scrollEngine = null;
+    };
   }, []);
 
   // spacer height + deep link on mount
@@ -100,29 +106,21 @@ export function Journey() {
         if (rigRef.current) {
           rigRef.current.style.transform = `translate3d(${sway.x}px, ${sway.y}px, 0) rotate(${sway.rot}deg)`;
         }
-        // mouse parallax: L0 +4px, L4 +12px, L5 +3px (inside rig for L0)
+        // mouse parallax: L0 inside rig, L5 +3px
         const mx = mouse.current.x;
         const my = mouse.current.y;
-        if (rigRef.current) {
-          const base = rigRef.current.style.transform;
-          void base;
-        }
-        if (frameRef.current) {
-          frameRef.current.style.transform = `translate3d(${mx * -12}px, ${my * -8}px, 0)`;
-        }
         if (contentRef.current) {
           contentRef.current.style.transform = `translate3d(${mx * -3}px, ${my * -2}px, 0)`;
         }
-        // rail jitter on frame, strongest when faster
+        // rail jitter on content, strongest when faster
         const j = railJitter(t, Math.min(1, Math.abs(st.scrollVelocity) * 20));
-        if (frameRef.current) {
-          const px = mx * -12;
-          const py = my * -8;
-          frameRef.current.style.transform = `translate3d(${px + j.x}px, ${py + j.y}px, 0)`;
+        if (contentRef.current) {
+          const px = mx * -3;
+          const py = my * -2;
+          contentRef.current.style.transform = `translate3d(${px + j.x * 0.4}px, ${py + j.y * 0.4}px, 0)`;
         }
       } else {
         if (rigRef.current) rigRef.current.style.transform = '';
-        if (frameRef.current) frameRef.current.style.transform = '';
         if (contentRef.current) contentRef.current.style.transform = '';
       }
       // audio rail follows velocity
@@ -138,42 +136,6 @@ export function Journey() {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
-
-  // fast travel: compressed 1400ms tunnel, jump at peak darkness
-  const fastTravel = (index: number) => {
-    if (!engine) return;
-    const st = useJourneyStore.getState();
-    if (st.fastTravelTarget !== null) return;
-    if (index === st.sceneIndex) return;
-
-    audio.playFx('whoosh');
-    useJourneyStore.setState({
-      phase: 'fast-travel',
-      fastTravelTarget: index,
-      fastTravelP: 0,
-    });
-
-    const proxy = { p: 0 };
-    const jumped = { done: false };
-    gsap.to(proxy, {
-      p: 1,
-      duration: 1.4,
-      ease: 'power1.inOut',
-      onUpdate: () => {
-        useJourneyStore.setState({ fastTravelP: proxy.p });
-        if (!jumped.done && proxy.p >= 0.5) {
-          jumped.done = true;
-          const y = engine.layout.sceneStart[index];
-          engine.scrollToProgress(y);
-          history.replaceState(null, '', `#${SCENES[index].id}`);
-          audio.playFx('brakes');
-        }
-      },
-      onComplete: () => {
-        useJourneyStore.setState({ phase: 'scene', fastTravelTarget: null, fastTravelP: 0 });
-      },
-    });
-  };
 
   const board = () => {
     setBooted(true);
@@ -198,12 +160,7 @@ export function Journey() {
           <VideoLayer />
           <Atmosphere />
           <ParticlesCanvas />
-          {!reducedMotion && <GlassShader />}
-        </div>
-
-        {/* L4 carriage frame */}
-        <div ref={frameRef} className="absolute inset-0 will-change-transform">
-          <CarriageFrame />
+          <BogeyIntro />
         </div>
 
         {/* L5 scene content (each scene renders its own SceneShell) */}
@@ -221,15 +178,15 @@ export function Journey() {
         {/* L6 global UI */}
         <div className="pointer-events-none absolute inset-0 z-[60]">
           <div className="pointer-events-auto">
-            <Nav onNavigate={fastTravel} />
-            <PassportTracker onNavigate={fastTravel} />
+            <Nav onNavigate={useJourneyStore.getState().navigate} />
+            <PassportTracker onNavigate={useJourneyStore.getState().navigate} />
             <SkipButton />
             <SoundToggle />
           </div>
         </div>
 
         {/* L8 overlays */}
-        <TransitionOverlay />
+        <StationTransition />
         <DebugHud />
       </div>
 

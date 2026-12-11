@@ -35,6 +35,7 @@ export function VideoLayer() {
   const sceneIndex = useJourneyStore((s) => s.sceneIndex);
   const stageA = useRef<VideoStageHandle>(null);
   const stageB = useRef<VideoStageHandle>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
   const rates = useRef({ a: 1, b: 1 });
   const lastTs = useRef(0);
 
@@ -84,17 +85,28 @@ export function VideoLayer() {
         a?.setOpacity(1);
         b?.setOpacity(0);
       }
+
+      // home intro: scenery pushes in as the bogey window expands to fullscreen
+      let zoom = 1;
+      if (segment.type === 'scene' && segment.index === 0) {
+        const t = clamp01((segment.progress - 0.5) / 0.34);
+        const s = t * t * (3 - 2 * t);
+        zoom = lerp(1.18, 1, s);
+      }
+      if (zoomRef.current) {
+        zoomRef.current.style.transform = `scale(${zoom.toFixed(4)})`;
+      }
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
 
   return (
-    <>
+    <div ref={zoomRef} className="absolute inset-0 will-change-transform">
       <Slot key={`a-${fromId}`} ref={stageA} sceneId={fromId} reduced={reducedMotion} />
       {toId !== fromId && (
         <Slot key={`b-${toId}`} ref={stageB} sceneId={toId} reduced={reducedMotion} />
       )}
-    </>
+    </div>
   );
 }

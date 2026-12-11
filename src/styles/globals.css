@@ -110,6 +110,27 @@ html.lenis body {
   100% { background-position: 0 0; }
 }
 
+/* bogey interior: light streaks racing past the window — the train moving */
+.bogey-streaks {
+  background-image:
+    repeating-linear-gradient(
+      100deg,
+      transparent 0px,
+      transparent 90px,
+      rgba(190, 210, 240, 0.05) 110px,
+      rgba(220, 235, 255, 0.14) 130px,
+      rgba(190, 210, 240, 0.05) 150px,
+      transparent 170px,
+      transparent 340px
+    );
+  animation: bogey-streak-move 0.9s linear infinite;
+  filter: blur(6px);
+}
+@keyframes bogey-streak-move {
+  from { background-position-x: 0; }
+  to { background-position-x: -340px; }
+}
+
 /* tunnel light strips */
 @keyframes tunnel-strip {
   from { transform: translateX(-100%); opacity: 0; }
