@@ -21,7 +21,8 @@ i=0
 for id in $SCENES; do
   hue=$(echo "$HUES" | cut -d' ' -f$((i+1)))
   sat=$(echo "$SATS" | cut -d' ' -f$((i+1)))
-  vf="hue=h=${hue}:s=${sat},noise=alls=10:allf=t,eq=brightness=-0.05"
+  # blurred test pattern -> soft moving color fields (placeholder scenery)
+  vf="boxblur=14:2,hue=h=${hue}:s=${sat},noise=alls=6:allf=t,eq=brightness=-0.05"
 
   "$FFMPEG" -y -loglevel error -f lavfi \
     -i "testsrc2=s=1280x720:r=24:d=8" \

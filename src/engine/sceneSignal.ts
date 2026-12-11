@@ -29,7 +29,9 @@ export function sceneSignal(seg: Segment | null, idx: number): SceneSignal {
   if (seg.type === 'scene') {
     if (seg.index === idx) {
       const p = seg.progress;
-      const enter = smooth(clamp01(p / 0.15));
+      // Home at the very top should already be visible (post-boarding view);
+      // everywhere else content fades in across the enter phase.
+      const enter = idx === 0 && p === 0 ? 1 : smooth(clamp01(p / 0.15));
       const exit = smooth(clamp01((1 - p) / 0.15));
       const opacity = Math.min(enter, exit);
       return { opacity, progress: p, active: p > 0.1 && p < 0.95, mounted: true };
