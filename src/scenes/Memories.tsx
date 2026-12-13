@@ -14,12 +14,12 @@ const POSITIONS = [
   { left: '24%', top: '60%', rotate: 4 },
   { left: '38%', top: '51%', rotate: -3 },
   { left: '52%', top: '63%', rotate: 5 },
-  { left: '66%', top: '55%', rotate: -5 },
-  { left: '80%', top: '61%', rotate: 3 },
+  { left: '64%', top: '55%', rotate: -5 },
+  { left: '76%', top: '61%', rotate: 3 },
   { left: '14%', top: '71%', rotate: 2 },
   { left: '42%', top: '73%', rotate: -4 },
-  { left: '68%', top: '72%', rotate: 6 },
-  { left: '86%', top: '50%', rotate: -2 },
+  { left: '66%', top: '72%', rotate: 6 },
+  { left: '79%', top: '50%', rotate: -2 },
 ];
 
 export function Memories() {

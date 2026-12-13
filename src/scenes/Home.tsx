@@ -74,13 +74,15 @@ export function Home() {
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
         {/* left content block with scrim */}
-        <div className="absolute left-[11%] top-1/2 w-[36%] -translate-y-1/2">
+        <div className="absolute left-[8.5%] top-1/2 w-[43%] -translate-y-1/2">
           <div
-            className="rounded-3xl p-[calc(var(--u)*3)]"
+            // NO panel background at all now (dark tint/gradient removed):
+            // copy sits directly on the footage, carried by SceneShell's
+            // left wash + text shadows. Padding only keeps the text inset.
+            className="no-scrollbar max-h-[92vh] overflow-y-auto"
+            data-lenis-prevent
             style={{
-              background:
-                'radial-gradient(120% 140% at 0% 0%, rgba(4,4,12,0.72) 0%, rgba(4,4,12,0.38) 45%, transparent 80%)',
-              padding: 'calc(var(--u,1vw) * 3)',
+              padding: 'calc(var(--u,1vw) * 2.4)',
             }}
           >
             <p
@@ -94,26 +96,30 @@ export function Home() {
             </p>
             <h1
               data-el="name"
-              className="font-display text-fantasy mt-[calc(var(--u)*1)] text-[clamp(3.5rem,9vw,8rem)] leading-[0.95]"
+              // 0.95 line-height clipped the descender of "g" in Singh —
+              // 1.08 + padding gives Fraunces room to breathe
+              className="font-display text-fantasy mt-[calc(var(--u)*0.8)] pb-[0.1em] text-[clamp(3rem,7.5vw,7rem)] leading-[1.08]"
             >
               {homeCopy.name}
             </h1>
             <div className="fantasy-flourish" aria-hidden="true">
               <span />❦<span />
             </div>
-            <p data-el="subtitle" className="mt-[calc(var(--u)*1.2)] text-lg opacity-90">
+            <p data-el="subtitle" className="mt-[calc(var(--u)*1)] text-lg opacity-90">
               {homeCopy.subtitle}
             </p>
-            <p data-el="tagline" className="mt-[calc(var(--u)*0.8)] max-w-[60ch] font-hand text-xl opacity-85">
+            <p data-el="tagline" className="mt-[calc(var(--u)*0.7)] font-hand text-xl opacity-90">
               {homeCopy.tagline}
             </p>
             <p
               data-el="story"
-              className="mt-[calc(var(--u)*1)] max-w-[56ch] text-[15px] leading-[1.75] opacity-75"
+              // full panel width (was capped at 56ch, leaving a ragged empty
+              // strip on the right of the wider panel)
+              className="mt-[calc(var(--u)*0.9)] text-[15px] leading-[1.7] opacity-90"
             >
               {homeCopy.story}
             </p>
-            <div data-el="buttons" className="mt-[calc(var(--u)*2.2)] flex gap-3">
+            <div data-el="buttons" className="mt-[calc(var(--u)*1.8)] flex flex-wrap gap-3">
               <button
                 onClick={scrollALittle}
                 className="rounded-full px-6 py-2.5 text-sm font-medium transition-transform hover:scale-[1.03]"
@@ -132,15 +138,17 @@ export function Home() {
           </div>
           <p
             data-el="hint"
-            className="mt-[calc(var(--u)*2)] text-xs uppercase opacity-60"
+            className="mt-[calc(var(--u)*1.6)] text-xs uppercase opacity-75"
             style={{ letterSpacing: '0.28em' }}
           >
             {homeCopy.scrollHint}
           </p>
         </div>
 
-        {/* boarding pass bottom right */}
-        <div data-el="pass" className="absolute bottom-[8%] right-[5%]">
+        {/* boarding pass — centre-right (was bottom-right), clear of the
+            left panel and the side rail. Positioned by top (not translate)
+            because GSAP animates this element's transform. */}
+        <div data-el="pass" className="absolute right-[4.5%] top-[calc(35%-175px)]">
           <BoardingPass />
         </div>
       </div>

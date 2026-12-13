@@ -1,6 +1,5 @@
 import { useSceneTimeline } from '@/hooks/useSceneTimeline';
 import { SceneShell } from './SceneShell';
-import { SceneHeading } from './SceneHeading';
 import { aboutCopy, profile } from '@/config/content';
 import { Postcard } from '@/ui/Postcard';
 
@@ -21,58 +20,85 @@ export function About() {
         { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
         0.14,
       )
+      // bio description AFTER heading + subheading (it previously had no
+      // animation hook at all, so it was visible from the first frame —
+      // before the heading/subtitle had even animated in)
+      .fromTo(
+        q('[data-el="bio"]'),
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+        0.28,
+      )
       .fromTo(
         q('[data-el="postcard"]'),
         { opacity: 0, y: 50, rotate: -5 },
         { opacity: 1, y: 0, rotate: -2, duration: 0.2, ease: 'power3.out' },
-        0.2,
+        0.36,
       )
+      // ALL badges together. Bug was: querySelector(...) only ever selected
+      // the FIRST badge, so badges 2–3 were visible from progress 0 while
+      // badge 1 faded in at 0.38 — hence "appears much later". Target all.
       .fromTo(
-        q('[data-el="badges"] > *'),
+        root.querySelectorAll<HTMLElement>('[data-el="badges"] > *'),
         { opacity: 0, y: 20 },
-        { opacity: 1, y: 0, duration: 0.1, stagger: 0.06, ease: 'power2.out' },
-        0.4,
+        { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+        0.5,
       );
   });
 
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
-        <SceneHeading
-          eyebrow="Station 02 — Alpine Vista"
-          title={aboutCopy.heading}
-          sub={aboutCopy.subtitle}
-          accent="still unpacking, still curious"
-          top="14%"
-        />
-        <div className="absolute left-[10%] top-[47%] w-[32%]">
-          <div
-            className="absolute"
-            style={{
-              inset: '-15% -25%',
-              background:
-                'radial-gradient(120% 130% at 0% 0%, rgba(6,6,14,0.7) 0%, rgba(6,6,14,0.35) 45%, transparent 80%)',
-            }}
-          />
-          <div className="relative">
-            <p className="max-w-[52ch] text-base leading-relaxed opacity-80">
-              {profile.bio}
+        {/* Left column vertically centred as ONE group: heading +
+            subheading + bio flow together and the whole block's centre
+            sits on the screen's vertical midline. (SceneHeading's absolute
+            top-anchoring couldn't do that, hence the in-flow replica of
+            its structure — same data-el hooks the timeline animates.) */}
+        <div className="absolute left-[10%] top-1/2 w-[36%] -translate-y-1/2">
+          <div>
+            <p className="fantasy-eyebrow whitespace-normal">
+              <span aria-hidden="true">✦</span> Station 02 — Alpine Vista{' '}
+              <span aria-hidden="true">✦</span>
             </p>
+            <h2
+              data-el="heading"
+              className="font-display text-fantasy mt-3 break-words pb-2 text-[clamp(2.4rem,5vw,4.2rem)] leading-[1.12]"
+            >
+              {aboutCopy.heading}
+            </h2>
+            <div data-el="sub">
+              <p className="mt-3 max-w-[52ch] text-lg leading-relaxed opacity-85">
+                {aboutCopy.subtitle}
+              </p>
+              <p
+                className="font-hand mt-2 text-2xl leading-snug"
+                style={{ color: 'var(--c-accent)' }}
+              >
+                still unpacking, still curious
+              </p>
+              <div className="fantasy-flourish" aria-hidden="true">
+                <span />❦<span />
+              </div>
+            </div>
+          </div>
+          <div data-el="bio" className="relative mt-9">
+            <p className="max-w-[52ch] text-base leading-relaxed opacity-90">{profile.bio}</p>
           </div>
         </div>
 
-        {/* postcards on the "table" right side */}
-        <div data-el="postcard" className="absolute bottom-[12%] right-[8%]">
+        {/* postcard — centre-right (was bottom-right, crowding the badges).
+            Top-positioned by half its height because GSAP animates transform. */}
+        <div data-el="postcard" className="absolute right-[6%] top-[calc(50%-169px)]">
           <Postcard />
         </div>
 
-        {/* frosted fact badges */}
+        {/* frosted fact badges — one aligned row, same baseline */}
         <div
           data-el="badges"
-          className="absolute bottom-[10%] left-[11%] flex gap-3"
+          className="absolute bottom-[17%] left-[11%] flex flex-wrap items-center gap-3"
         >
-          <Badge label={`${profile.countriesVisited} countries visited`} />
-          <Badge label={`${profile.yearsExperience} years of experience`} />
+          <Badge label={`${profile.statesVisited} states visited`} />
+          <Badge label="Fresher" />
           <Badge label="Coffee and cocoa powered" />
         </div>
       </div>

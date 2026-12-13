@@ -125,6 +125,12 @@ export function VideoLayer() {
         zoom = lerp(1.18, 1, s);
       } else if (segment.type === 'transition') {
         zoom = 1 + Math.sin(segment.progress * Math.PI) * 0.06;
+        // intro→home: hand off continuously into the home scene's 1.18
+        // push-in scale above (was a 1.0 → 1.18 jump at the boundary)
+        if (segment.index === -1 && segment.progress >= 0.5) {
+          const t = clamp01((segment.progress - 0.5) / 0.5);
+          zoom = lerp(zoom, 1.18, t * t * (3 - 2 * t));
+        }
       }
       if (zoomRef.current) {
         zoomRef.current.style.transform = `scale(${zoom.toFixed(4)})`;

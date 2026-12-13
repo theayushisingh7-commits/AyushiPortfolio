@@ -34,6 +34,16 @@ export function useSceneTimeline(
       });
       return;
     }
+    // Pad the timeline to a true duration of 1.0 so tween positions map
+    // 1:1 onto scene progress. GSAP's tl.progress(p) is normalized by the
+    // timeline's total duration — without padding, a scene whose tweens
+    // end at 0.30 (e.g. Experience) stretched them across the ENTIRE scene
+    // (subheading animating during progress 0.6–1.0 while the filmstrip
+    // driver, which uses raw progress fractions, started moving at 0.34).
+    const builtDuration = tl.duration();
+    if (builtDuration < 1) {
+      tl.to({}, { duration: 1 - builtDuration }, builtDuration);
+    }
     tl.progress(0);
 
     let raf = 0;

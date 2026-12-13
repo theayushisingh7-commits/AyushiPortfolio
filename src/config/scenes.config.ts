@@ -43,9 +43,9 @@ export interface SceneConfig {
   transitionOut?: { clip?: string; durationMs?: number };
 }
 
-export const TRANSITION_VH = 100;
+export const TRANSITION_VH = 55;
 /** scroll length of the station-platform intro before scene 0 */
-export const INTRO_VH = 170;
+export const INTRO_VH = 85;
 
 /** Media + copy for the station intro (not a "scene" — no nav entry). */
 export const INTRO = {
@@ -68,7 +68,7 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Home',
     stationName: 'Departure',
     stationBlurb: 'where every journey begins',
-    scrollLengthVh: 300,
+    scrollLengthVh: 200,
     video: {
       webm: '/media/video/home.webm',
       mp4: '/media/video/home.mp4',
@@ -88,7 +88,9 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'About',
     stationName: 'Alpine Vista',
     stationBlurb: 'a quiet look at the builder',
-    scrollLengthVh: 300,
+    // longer dwell: badges land at ~50-62% — they need still time on
+    // screen before the transition to Skills begins
+    scrollLengthVh: 260,
     video: {
       webm: '/media/video/about.webm',
       mp4: '/media/video/about.mp4',
@@ -107,7 +109,8 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Skills',
     stationName: 'Sunlit Meadow',
     stationBlurb: 'tools of the trade, gathered en route',
-    scrollLengthVh: 300,
+    // longer dwell: last skill card lands ~75% in — needs static viewing time
+    scrollLengthVh: 260,
     video: {
       webm: '/media/video/skills.webm',
       mp4: '/media/video/skills.mp4',
@@ -126,7 +129,8 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Experience',
     stationName: 'Forest Canopy',
     stationBlurb: 'roots, rings and growing seasons',
-    scrollLengthVh: 300,
+    // longer dwell so the final filmstrip stop rests on screen a while
+    scrollLengthVh: 260,
     video: {
       webm: '/media/video/experience.webm',
       mp4: '/media/video/experience.mp4',
@@ -145,7 +149,8 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Projects',
     stationName: 'Desert Dunes',
     stationBlurb: 'structures raised from sand and wind',
-    scrollLengthVh: 300,
+    // longer dwell so the last ticket can be read before the tunnel
+    scrollLengthVh: 260,
     video: {
       webm: '/media/video/projects.webm',
       mp4: '/media/video/projects.mp4',
@@ -165,7 +170,8 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Memories',
     stationName: 'Coastal Twilight',
     stationBlurb: 'postcards from places that stayed',
-    scrollLengthVh: 300,
+    // longer dwell so the last polaroid hangs on screen before the exit
+    scrollLengthVh: 260,
     video: {
       webm: '/media/video/memories.webm',
       mp4: '/media/video/memories.mp4',
@@ -184,7 +190,7 @@ export const SCENES: SceneConfig[] = [
     navLabel: 'Contact',
     stationName: 'Final Station',
     stationBlurb: 'the journey pauses — the tracks go on',
-    scrollLengthVh: 300,
+    scrollLengthVh: 200,
     video: {
       webm: '/media/video/contact.webm',
       mp4: '/media/video/contact.mp4',

@@ -39,8 +39,9 @@ export function GrainVignette() {
         ref={vigRef}
         className="absolute inset-0"
         style={{
+          // wide, soft falloff — starts further out so no ellipse edge is visible
           background:
-            'radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.45) 100%)',
+            'radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,0.38) 100%)',
           opacity: 0.4,
         }}
       />

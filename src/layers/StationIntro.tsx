@@ -161,45 +161,13 @@ export function StationIntro() {
         <source src={INTRO.video.webm} type="video/webm" />
       </video>
 
-      {/* dusk grade + platform dressing */}
+      {/* single dusk grade (was 5 stacked overlays: grade + platform line +
+          foreground falloff + 2 lamp-glow radials) */}
       <div
         className="absolute inset-0"
         style={{
           background:
-            'linear-gradient(180deg, rgba(10,8,18,0.55) 0%, rgba(20,14,10,0.15) 40%, rgba(8,6,10,0.72) 100%)',
-        }}
-      />
-      {/* platform edge + lamp glows */}
-      <div
-        className="absolute bottom-[14%] left-0 right-0 h-px"
-        style={{
-          background:
-            'linear-gradient(90deg, transparent, rgba(255,214,150,0.55) 20%, rgba(255,214,150,0.55) 80%, transparent)',
-          boxShadow: '0 0 24px rgba(255,190,110,0.4)',
-        }}
-      />
-      {/* soft foreground falloff — fades fully into the scene, no hard edge */}
-      <div
-        className="absolute bottom-0 left-0 right-0 h-[30%]"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(16,10,6,0) 0%, rgba(20,12,7,0.45) 55%, rgba(10,6,4,0.8) 100%)',
-        }}
-      />
-      <div
-        className="absolute left-[12%] top-[30%] h-40 w-40 rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,205,130,0.28), transparent 65%)',
-          filter: 'blur(6px)',
-        }}
-      />
-      <div
-        className="absolute right-[14%] top-[26%] h-52 w-52 rounded-full"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,190,110,0.22), transparent 65%)',
-          filter: 'blur(8px)',
+            'linear-gradient(180deg, rgba(10,8,18,0.55) 0%, rgba(20,14,10,0.12) 42%, rgba(8,6,10,0.68) 100%)',
         }}
       />
 

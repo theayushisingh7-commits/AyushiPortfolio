@@ -17,15 +17,9 @@ const ICONS: Record<string, LucideIcon> = {
   globe: Globe,
 };
 
-// tidy 3x2 grid on the right half — no more scattered anchors
-const GRID_POSITIONS = [
-  { left: '52%', top: '30%' },
-  { left: '68%', top: '30%' },
-  { left: '84%', top: '30%' },
-  { left: '52%', top: '55%' },
-  { left: '68%', top: '55%' },
-  { left: '84%', top: '55%' },
-];
+// Skills live in a real CSS grid (below) — equal-width paper cards in two
+// tidy columns, instead of absolutely-positioned pills at hand-tuned %
+// coordinates whose labels truncated and whose popovers ran off-screen.
 
 export function Skills() {
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -57,86 +51,118 @@ export function Skills() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
+        {/* Heading is vertically centred (centreY) and the grid occupies
+            the same centred band (top/bottom 12%): heading centre-line ==
+            grid centre-line, same height zone, no overlap (grid pushed to
+            the right of the heading's column). */}
         <SceneHeading
           eyebrow="Station 03 — Sunlit Meadow"
           title="Skills"
           sub="The things I picked up along the way"
           accent="half toolbox, half treasure chest"
-          top="10%"
+          width="min(500px,36vw)"
+          centerY
           scrim="light"
           tone="dark"
         />
 
-        {skills.map((skill, i) => {
-          const Icon = ICONS[skill.icon] ?? Code2;
-          const isOpen = expanded === i;
-          return (
-            <div
-              key={skill.name}
-              data-skill
-              className="absolute"
-              style={{ ...GRID_POSITIONS[i % GRID_POSITIONS.length], zIndex: isOpen ? 30 : 10 }}
-            >
-              <button
-                onClick={() => setExpanded(isOpen ? null : i)}
+        {/* One tidy grid in the right-hand area (same zone as before).
+            Cards are equal-width paper tickets — matching the boarding-pass /
+            postcard paper used across the journey — and details expand
+            INSIDE the card, so nothing can overflow or overlap a neighbour. */}
+        <div
+          className="no-scrollbar absolute bottom-[12%] left-[50%] right-[4%] top-[12%] grid grid-cols-2 content-center gap-4 overflow-y-auto pr-1"
+          data-lenis-prevent
+          role="list"
+          aria-label="Skill categories"
+        >
+          {skills.map((skill, i) => {
+            const Icon = ICONS[skill.icon] ?? Code2;
+            const isOpen = expanded === i;
+            return (
+              <div
+                key={skill.name}
+                data-skill
+                role="listitem"
+                className="min-w-0"
+                // hover opens, leaving the whole card ( incl. its expanded
+                // panel, which lives inside this wrapper) closes it again
                 onMouseEnter={() => setExpanded(i)}
-                className="flex items-center gap-2 rounded-2xl border px-5 py-3 backdrop-blur-xl transition-shadow"
-                style={{
-                  borderColor: 'rgba(50,40,20,0.35)',
-                  background: 'rgba(255,252,240,0.55)',
-                  backdropFilter: 'blur(14px)',
-                  color: 'var(--c-text)',
-                  boxShadow: isOpen ? '0 16px 48px rgba(0,0,0,0.5)' : '0 6px 20px rgba(0,0,0,0.3)',
-                }}
-                aria-expanded={isOpen}
+                onMouseLeave={() => setExpanded((prev) => (prev === i ? null : prev))}
               >
-                <Icon size={18} style={{ color: 'var(--c-accent)' }} />
-                <span className="max-w-[180px] truncate font-medium">{skill.name}</span>
-              </button>
-
-              {isOpen && (
                 <div
-                  className={`absolute top-full z-40 mt-3 w-[320px] rounded-2xl border p-5 backdrop-blur-xl ${i % 3 === 2 ? 'right-0' : 'left-0'}`}
+                  className="overflow-hidden rounded-xl border transition-shadow"
                   style={{
-                    borderColor: 'rgba(50,40,20,0.25)',
-                    background: 'rgba(20,26,24,0.88)',
-                    color: '#F6EBD0',
-                    backdropFilter: 'blur(20px)',
-                    animation: 'tag-pop 0.35s cubic-bezier(0.22,1,0.36,1)',
+                    borderColor: 'rgba(59,42,42,0.28)',
+                    background: 'linear-gradient(160deg, #f6ecd4, #e9d8b4)',
+                    color: '#3b2a2a',
+                    boxShadow: isOpen
+                      ? '0 18px 44px rgba(0,0,0,0.45)'
+                      : '0 8px 22px rgba(0,0,0,0.28)',
                   }}
-                  role="dialog"
-                  aria-label={`${skill.name} details`}
                 >
-                  <p className="text-sm leading-relaxed opacity-90">{skill.description}</p>
-                  <div className="mt-3 flex gap-4 font-mono text-xs uppercase tracking-wider opacity-70">
-                    <span>{skill.years} yrs</span>
-                    <span>{skill.projects} projects</span>
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-1.5">
-                    {skill.tools.map((t) => (
-                      <span
-                        key={t}
-                        className="rounded-full px-2.5 py-0.5 text-[11px]"
-                        style={{ background: 'rgba(255,255,255,0.1)' }}
-                      >
-                        {t}
+                  <button
+                    onClick={() => setExpanded(isOpen ? null : i)}
+                    className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
+                    aria-expanded={isOpen}
+                  >
+                    <span
+                      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg"
+                      style={{ background: 'rgba(242,153,74,0.22)', color: '#9a5518' }}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-display text-[15px] font-bold leading-tight">
+                        {skill.name}
                       </span>
-                    ))}
-                  </div>
-                  <div className="mt-4 h-1 w-full overflow-hidden rounded-full bg-white/10">
+                      <span className="block font-mono text-[10px] uppercase tracking-widest opacity-60">
+                        {skill.years} yrs · {skill.projects} projects
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-sm opacity-60 transition-transform duration-300"
+                      style={{ transform: isOpen ? 'rotate(180deg)' : 'none' }}
+                    >
+                      ⌄
+                    </span>
+                  </button>
+
+                  {isOpen && (
                     <div
-                      className="h-full rounded-full"
-                      style={{
-                        width: `${Math.min(100, skill.years * 12)}%`,
-                        background: 'var(--c-accent)',
-                      }}
-                    />
-                  </div>
+                      className="border-t border-dashed border-[#3b2a2a33] px-4 pb-4 pt-3"
+                      style={{ animation: 'tag-pop 0.3s cubic-bezier(0.22,1,0.36,1)' }}
+                      role="region"
+                      aria-label={`${skill.name} details`}
+                    >
+                      <p className="text-[13px] leading-relaxed opacity-90">{skill.description}</p>
+                      <div className="mt-3 flex flex-wrap gap-1.5">
+                        {skill.tools.map((t) => (
+                          <span
+                            key={t}
+                            className="rounded-full border border-[#3b2a2a2e] bg-white/40 px-2.5 py-0.5 font-mono text-[11px]"
+                          >
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <div className="mt-3.5 h-1.5 w-full overflow-hidden rounded-full bg-[#3b2a2a1a]">
+                        <div
+                          className="h-full rounded-full"
+                          style={{
+                            width: `${Math.min(100, skill.years * 12)}%`,
+                            background: '#F2994A',
+                          }}
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              </div>
+            );
+          })}
+        </div>
       </div>
     </SceneShell>
   );

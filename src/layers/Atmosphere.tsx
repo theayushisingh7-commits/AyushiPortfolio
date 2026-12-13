@@ -9,7 +9,6 @@ import { PALETTES } from '@/config/tokens';
  */
 export function Atmosphere() {
   const tintRef = useRef<HTMLDivElement>(null);
-  const hazeRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let raf = 0;
@@ -52,12 +51,11 @@ export function Atmosphere() {
 
       if (tintRef.current) {
         const el = tintRef.current;
-        el.style.background = `linear-gradient(180deg, ${hexLerp(pa.mid, pb.mid, mix)} 0%, ${hexLerp(pa.shadow, pb.shadow, mix)} 100%)`;
+        // flat solid tint (was a vertical mid→shadow gradient — one of the
+        // stacked directions that made scenes look muddy/mismatched)
+        el.style.background = hexLerp(pa.mid, pb.mid, mix);
         el.style.opacity = String(lerpN(a.grade.tintOpacity, b.grade.tintOpacity, mix));
         el.style.mixBlendMode = mix > 0.5 ? b.grade.blend : a.grade.blend;
-      }
-      if (hazeRef.current) {
-        hazeRef.current.style.opacity = String(lerpN(a.grade.haze, b.grade.haze, mix) * 0.5);
       }
     };
     raf = requestAnimationFrame(tick);
@@ -66,16 +64,9 @@ export function Atmosphere() {
 
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      {/* haze radial removed — the only gradients left in a scene frame are
+          SceneShell's wash (L5) and the film vignette (L7) */}
       <div ref={tintRef} className="absolute inset-0" style={{ opacity: 0.1 }} />
-      <div
-        ref={hazeRef}
-        className="absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(120% 90% at 50% 110%, rgba(255,255,255,0.10), transparent 60%)',
-          opacity: 0.1,
-        }}
-      />
     </div>
   );
 }

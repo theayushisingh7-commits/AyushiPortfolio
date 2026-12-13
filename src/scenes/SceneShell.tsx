@@ -61,6 +61,26 @@ export function SceneShell({ index, children, className = '' }: Props) {
       style={{ opacity: 0, color: 'var(--c-text, #fff)' }}
       aria-hidden="true"
     >
+      {/* THE one scrim system for every scene — a single left→right wash
+          (where all copy lives) + one gentle bottom fade for badges/footers.
+          No radial blobs, no per-scene one-off gradients: headings, body
+          copy and footers all sit on this same, predictable darkening.
+          Skills (bright meadow, dark text) gets the same wash in cream. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={
+          sceneId === 'skills'
+            ? {
+                background:
+                  'linear-gradient(90deg, rgba(255,250,235,0.82) 0%, rgba(255,250,235,0.48) 44%, rgba(255,250,235,0.14) 74%, rgba(255,250,235,0.26) 100%)',
+              }
+            : {
+                background:
+                  'linear-gradient(90deg, rgba(5,6,11,0.66) 0%, rgba(5,6,11,0.44) 46%, rgba(5,6,11,0.20) 74%, rgba(5,6,11,0.30) 100%), linear-gradient(180deg, transparent 64%, rgba(5,6,11,0.42) 100%)',
+              }
+        }
+      />
       {children}
     </div>
   );

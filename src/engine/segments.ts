@@ -20,6 +20,8 @@ export type Segment =
   | { type: 'scene'; index: number; progress: number }
   | { type: 'transition'; index: number; progress: number }; // index = segment being left; -1 = leaving the intro
 
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
 export function buildLayout(vhPx: number): SegmentLayout {
   const introLenPx = INTRO_VH * vhPx;
   const transitionLenPx = TRANSITION_VH * vhPx;
@@ -66,9 +68,18 @@ export function getSegmentAt(scrollY: number, layout: SegmentLayout): Segment {
   }
   for (let i = 0; i < SCENES.length; i++) {
     const start = layout.sceneStart[i];
-    const end = start + layout.sceneLenPx[i];
+    const len = layout.sceneLenPx[i];
+    const end = start + len;
     if (y >= start && y < end) {
-      return { type: 'scene', index: i, progress: (y - start) / layout.sceneLenPx[i] };
+      // The last scene can never be scrolled past: max scrollY is
+      // totalHeight - 100vh, capping its raw progress at
+      // (len - 100vh) / len (0.5 for a 200vh scene) — which made every
+      // timeline beat after 0.5 (Contact's stamps/end card) unreachable.
+      // Normalize the last scene by its actually-scrollable distance so
+      // progress reaches 1 exactly at the bottom of the page.
+      const effectiveLen =
+        i === SCENES.length - 1 ? Math.max(1, len - layout.vhPx * 100) : len;
+      return { type: 'scene', index: i, progress: clamp01((y - start) / effectiveLen) };
     }
   }
   for (let i = 0; i < layout.transitionStart.length; i++) {

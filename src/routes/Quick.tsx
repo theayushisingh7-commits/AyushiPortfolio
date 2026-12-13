@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import {
   profile,
@@ -22,6 +23,21 @@ const SOCIAL_ICONS: Record<string, typeof Github> = {
  * journey. Poster images as static backgrounds; light CSS fades only.
  */
 export function Quick() {
+  // Smooth-scroll effect for navbar tab clicks on this route only:
+  // anchor jumps become animated glides. Scoped to <html> while /quick is
+  // mounted and restored on unmount, so the Journey's Lenis scrolling
+  // (which forces scroll-behavior:auto) is never affected.
+  useEffect(() => {
+    const el = document.documentElement;
+    const prev = el.style.scrollBehavior;
+    el.style.scrollBehavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    return () => {
+      el.style.scrollBehavior = prev;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen bg-[#0b0d12] text-white">
       <a
@@ -32,7 +48,7 @@ export function Quick() {
       </a>
 
       <header className="sticky top-0 z-40 border-b border-white/10 bg-black/60 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-3">
+        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-6">
           <span className="font-display text-xl">{profile.name}</span>
           <nav className="hidden gap-5 text-sm sm:flex" aria-label="Sections">
             {SCENES.map((s) => (
@@ -63,7 +79,7 @@ export function Quick() {
         {/* Home */}
         <section
           id="home"
-          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
+          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-[65px] items-center bg-cover bg-center"
           style={{ backgroundImage: 'url(/media/posters/home.webp)' }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/45 to-black/20" />
@@ -203,7 +219,7 @@ export function Quick() {
         {/* Contact */}
         <section
           id="contact"
-          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
+          className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-[65px] items-center bg-cover bg-center"
           style={{ backgroundImage: 'url(/media/posters/contact.webp)' }}
         >
           <div className="absolute inset-0 bg-black/70" />
@@ -266,7 +282,7 @@ function Section({
   return (
     <section
       id={id}
-      className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center bg-cover bg-center"
+      className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-[65px] items-center bg-cover bg-center"
       style={{ backgroundImage: `url(/media/posters/${poster}.webp)` }}
     >
       <div className="absolute inset-0 bg-black/72" />

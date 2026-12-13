@@ -23,6 +23,7 @@ import { Projects } from '@/scenes/Projects';
 import { Memories } from '@/scenes/Memories';
 import { Contact } from '@/scenes/Contact';
 import { SideNav } from '@/ui/SideNav';
+import { ScrollHint } from '@/ui/ScrollHint';
 import { Loader } from '@/ui/Loader';
 import { StationIntro } from '@/layers/StationIntro';
 import { WindowTransition } from '@/layers/WindowTransition';
@@ -142,7 +143,7 @@ export function Journey() {
     engine?.scrollToProgress(0);
   };
 
-  const totalVh = engine ? engine.layout.totalHeightPx / window.innerHeight : 2760;
+  const totalVh = engine ? engine.layout.totalHeightPx / window.innerHeight : 2170;
 
   return (
     <div className="relative">
@@ -176,6 +177,8 @@ export function Journey() {
           <div className="pointer-events-auto">
             <SideNav onNavigate={useJourneyStore.getState().navigate} />
           </div>
+          {/* post-boarding "scroll to explore" lesson (non-blocking) */}
+          <ScrollHint />
         </div>
 
         {/* L8 overlays */}

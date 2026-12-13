@@ -15,8 +15,7 @@ export interface Profile {
   phone: string;
   socials: { label: string; url: string }[];
   resumeUrl: string;
-  countriesVisited: number;
-  yearsExperience: number;
+  statesVisited: number;
 }
 
 export interface Skill {
@@ -75,8 +74,7 @@ export const profile: Profile = {
     { label: 'Email', url: 'mailto:the.ayushi.singh7@gmail.com' },
   ],
   resumeUrl: '/resume/resume.pdf',
-  countriesVisited: 8, // OWNER INPUT — real count from memories list
-  yearsExperience: 0, // OWNER INPUT
+  statesVisited: 4, // OWNER INPUT
 };
 
 export const skills: Skill[] = [

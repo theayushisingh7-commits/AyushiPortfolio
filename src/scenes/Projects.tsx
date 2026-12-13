@@ -50,7 +50,7 @@ export function Projects() {
           title="Projects"
           sub="Three small machines I designed, built and shipped with my own hands"
           accent="small machines, big curiosities"
-          top="9%"
+          top="8%"
         />
 
         <div data-el="filters" className="absolute right-[5%] top-[12%] flex gap-2">
@@ -71,7 +71,9 @@ export function Projects() {
           ))}
         </div>
 
-        <div className="absolute bottom-[6%] left-[10%] right-[5%] top-[36%] grid grid-cols-3 gap-[calc(var(--u)*2)]">
+        {/* content-start + no bottom anchor: rows take their natural height
+            (~180px tickets) instead of stretching to fill 58% of the screen */}
+        <div className="absolute left-[10%] right-[5%] top-[43%] grid grid-cols-3 content-start gap-[calc(var(--u)*2)]">
           {visible.map((p, i) => (
             <TicketCard key={p.id} project={p} index={i} onOpen={() => setOpen(p)} />
           ))}
@@ -118,7 +120,7 @@ function TicketCard({
       ref={ref}
       data-ticket={index}
       onClick={onOpen}
-      className="group relative h-full w-full overflow-hidden rounded-xl text-left transition-transform duration-200 will-change-transform"
+      className="group relative h-auto w-full overflow-hidden rounded-xl text-left transition-transform duration-200 will-change-transform"
       style={{
         background: 'linear-gradient(160deg, #f2e4c4, #dcc79c)',
         color: '#3b2a2a',

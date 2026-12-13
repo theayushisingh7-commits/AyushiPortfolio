@@ -39,17 +39,26 @@ export function Contact() {
         { opacity: 1, y: 0, duration: 0.14, ease: 'power2.out' },
         0.36,
       )
+      // "Find me at these stops" subsection appears only AFTER the form
+      // (incl. the message field) is fully visible (form ends at 0.50) —
+      // panel first, then the stamp icons pop in one by one.
       .fromTo(
-        q('[data-el="stamps"] > *'),
+        q('[data-el="stamps"]'),
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' },
+        0.54,
+      )
+      .fromTo(
+        root.querySelectorAll<HTMLElement>('[data-el="stamps"] a'),
         { opacity: 0, scale: 0.7 },
-        { opacity: 1, scale: 1, duration: 0.1, stagger: 0.07, ease: 'back.out(1.4)' },
-        0.48,
+        { opacity: 1, scale: 1, duration: 0.08, stagger: 0.06, ease: 'back.out(1.4)' },
+        0.62,
       )
       .fromTo(
         q('[data-el="end"]'),
         { opacity: 0 },
-        { opacity: 1, duration: 0.12 },
-        0.75,
+        { opacity: 1, duration: 0.1 },
+        0.86,
       );
   });
 
@@ -102,23 +111,20 @@ export function Contact() {
       <div ref={innerRef} className="absolute inset-0">
         <SceneHeading
           eyebrow="Station 07 — Final Station"
-          title="Let's plan the next journey"
-          sub="together — the tracks keep going long after the train stops"
+          title="Let's plan the next journey together"
+          sub="The tracks keep going long after the train stops"
           accent="the next platform is yours to name"
-          top="10%"
-          width="min(560px,42vw)"
+          top="5%"
+          width="min(600px,44vw)"
         />
-        <div className="absolute left-[11%] top-[43%] w-[34%]">
-          <div
-            className="absolute"
-            style={{
-              inset: '-12% -25%',
-              background:
-                'radial-gradient(120% 130% at 0% 0%, rgba(6,6,14,0.72) 0%, rgba(6,6,14,0.38) 45%, transparent 80%)',
-            }}
-          />
+        {/* Left column: the form is anchored to the BOTTOM of the column
+            (not a fixed top %), so the heading block above it — title +
+            subheading + accent + flourish — always has clear space before
+            the Name field, at any viewport height. */}
+        <div className="absolute bottom-[11%] left-[10%] w-[38%]">
+          {/* readability comes from SceneShell's wash — no local gradient */}
           <div className="relative">
-          <form data-el="form" onSubmit={submit} className="space-y-3" noValidate>
+          <form data-el="form" onSubmit={submit} className="space-y-2.5" noValidate>
             <Field label="Name" error={errors.name}>
               <input name="name" type="text" autoComplete="name" className={inputCls} />
             </Field>
@@ -126,7 +132,7 @@ export function Contact() {
               <input name="email" type="email" autoComplete="email" className={inputCls} />
             </Field>
             <Field label="Message" error={errors.message}>
-              <textarea name="message" rows={4} className={inputCls} />
+              <textarea name="message" rows={3} className={inputCls} />
             </Field>
             {errors.form && <p className="text-sm" style={{ color: '#ff9d9d' }}>{errors.form}</p>}
             {status === 'sent' && (
@@ -156,35 +162,58 @@ export function Contact() {
           </div>
         </div>
 
-        {/* passport stamps */}
-        <div data-el="stamps" className="absolute bottom-[10%] right-[6%] flex gap-4">
+        {/* Right column: same top/bottom band as the left column
+            (top 5% ↔ bottom 11%), so both columns start at the top of the
+            page and span the same height. Stamps panel sits at the top,
+            the closing line at the bottom, spread evenly between. */}
+        <div className="absolute bottom-[11%] right-[8%] top-[5%] flex w-[38%] flex-col justify-center gap-10">
+        <div
+          data-el="stamps"
+          className="flex flex-col items-center gap-5 rounded-2xl border border-white/15 bg-black/35 px-6 py-7 backdrop-blur-xl"
+        >
+          <p className="font-mono text-[10px] uppercase tracking-[0.3em] opacity-70">
+            Find me at these stops
+          </p>
+          <div className="flex gap-5">
           {profile.socials.map((s) => {
             const Icon = SOCIAL_ICONS[s.label] ?? Mail;
+            const displayLabel = s.label === 'Email' ? 'Gmail' : s.label;
             return (
               <a
                 key={s.label}
                 href={s.url}
                 target={s.url.startsWith('mailto') ? undefined : '_blank'}
                 rel="noreferrer"
-                aria-label={s.label}
-                className="flex h-14 w-14 items-center justify-center rounded-full border-2 transition-transform hover:scale-110"
-                style={{
-                  borderColor: 'var(--c-accent)',
-                  color: 'var(--c-accent)',
-                  background: 'rgba(0,0,0,0.25)',
-                  boxShadow: '0 0 0 3px rgba(0,0,0,0.15), inset 0 0 12px rgba(0,0,0,0.3)',
-                }}
+                aria-label={displayLabel}
+                className="group flex flex-col items-center gap-2"
               >
-                <Icon size={20} />
+                <span
+                  className="flex h-14 w-14 items-center justify-center rounded-full border-2 transition-transform group-hover:scale-110"
+                  style={{
+                    borderColor: 'var(--c-accent)',
+                    color: 'var(--c-accent)',
+                    background: 'rgba(0,0,0,0.25)',
+                    boxShadow: '0 0 0 3px rgba(0,0,0,0.15), inset 0 0 12px rgba(0,0,0,0.3)',
+                  }}
+                >
+                  <Icon size={26} strokeWidth={2.2} />
+                </span>
+                <span
+                  className="font-mono text-[11px] font-bold uppercase tracking-[0.22em]"
+                  style={{ color: 'var(--c-accent)' }}
+                >
+                  {displayLabel}
+                </span>
               </a>
             );
           })}
+          </div>
         </div>
 
-        {/* end card */}
+        {/* Bottom of the right column — aligned with the form's bottom edge */}
         <div
           data-el="end"
-          className="absolute bottom-[6%] left-1/2 -translate-x-1/2 text-center"
+          className="text-center"
         >
           <p className="font-display text-2xl opacity-90">Thanks for riding.</p>
           <button
@@ -198,6 +227,7 @@ export function Contact() {
           >
             Ride again
           </button>
+        </div>
         </div>
       </div>
     </SceneShell>

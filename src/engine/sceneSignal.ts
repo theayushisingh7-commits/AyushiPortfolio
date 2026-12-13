@@ -17,9 +17,14 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /**
  * Map the global segment to what scene `idx` should do this frame.
  * - scene segment at idx: timeline.progress = scene progress; opacity ramps
- *   in during enter (0-15%) and out during exit (85-100%).
+ *   in during enter (0-15%) and stays 1 through the end of the scene. The
+ *   exit fade happens in the FOLLOWING transition segment (below) — fading
+ *   out at the end of the scene segment too caused a visible pop: content
+ *   faded to 0 by progress 1.0, then the transition restarted it at
+ *   opacity 1 (visible → gone → visible → gone).
  * - transition leaving idx (seg.index === idx): opacity fades out over the
- *   transition's first 15%, timeline pinned at 1.
+ *   transition's first 15% (starting from the 1.0 the scene segment ended
+ *   at — continuous), timeline pinned at 1.
  * - transition arriving at idx (seg.index === idx-1): opacity fades in over
  *   the transition's last 15%, timeline progress maps 0.85..1 -> 0..0.15.
  */
@@ -34,11 +39,16 @@ export function sceneSignal(seg: Segment | null, idx: number): SceneSignal {
   if (seg.type === 'scene') {
     if (seg.index === idx) {
       const p = seg.progress;
-      // Home at the very top should already be visible (post-boarding view);
-      // everywhere else content fades in across the enter phase.
-      const enter = idx === 0 && p === 0 ? 1 : smooth(clamp01(p / 0.15));
-      const exit = smooth(clamp01((1 - p) / 0.15));
-      const opacity = Math.min(enter, exit);
+      // Content fades in across the enter phase. (A former Home special
+      // case forced opacity 1 at exactly p==0, flashing Home's unanimated
+      // panel wrapper for one frame before the ramp took over.)
+      const enter = smooth(clamp01(p / 0.15));
+      // No exit fade in the scene segment (see header): opacity stays 1
+      // until the segment ends, then the transition's leaving branch fades
+      // from exactly 1 — no discontinuity. The last scene has no outgoing
+      // transition, so it simply remains visible at the bottom of the page
+      // (previously it faded itself out at progress 1).
+      const opacity = enter;
       return { opacity, progress: p, active: p > 0.1 && p < 0.95, mounted: true };
     }
     // adjacent scenes stay mounted (cheap) but invisible

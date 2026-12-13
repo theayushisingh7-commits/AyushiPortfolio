@@ -7,8 +7,11 @@ import { SceneHeading } from './SceneHeading';
 
 const SCENE_INDEX = 3;
 const N = experience.length;
-/** filmstrip position (in "stop" units) for a given scene progress */
-const START = 0.14;
+/** filmstrip position (in "stop" units) for a given scene progress.
+    START is deliberately after the subheading finishes (0.30) AND after
+    the cards themselves have faded in (0.32–0.42): the cards must not be
+    visible at all before the subheading, let alone moving. */
+const START = 0.44;
 const END = 0.82;
 const STEP_VW = 36; // card 34vw + 2vw gap
 
@@ -35,7 +38,14 @@ export function Experience() {
       q('[data-el="sub"]'),
       { opacity: 0, y: 24 },
       { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
-      0.22,
+      0.18, // fully visible by 0.30
+    ).fromTo(
+      // cards only appear AFTER the subheading is fully visible — the
+      // whole filmstrip viewport stays at opacity 0 until 0.32
+      q('[data-el="cards"]'),
+      { opacity: 0, y: 24 },
+      { opacity: 1, y: 0, duration: 0.1, ease: 'power2.out' },
+      0.32,
     );
   });
 
@@ -44,16 +54,20 @@ export function Experience() {
   return (
     <SceneShell index={SCENE_INDEX}>
       <div ref={innerRef} className="absolute inset-0">
+        {/* centred horizontally so the heading sits on the same axis as the
+            filmstrip cards travelling beneath it */}
         <SceneHeading
           eyebrow="Station 04 — Forest Canopy"
           title="Experience"
           sub="Seasoned stops — internships, ambassadorships and a degree still in progress"
           accent="every stop taught me something new"
-          top="9%"
+          top="8%"
+          width="min(760px,64vw)"
+          align="center"
         />
 
         {/* filmstrip viewport */}
-        <div className="pointer-events-none absolute bottom-[6%] left-[8%] right-[8%] top-[43%] overflow-hidden">
+        <div data-el="cards" className="pointer-events-none absolute bottom-[6%] left-[8%] right-[8%] top-[43%] overflow-hidden">
           {/* edge fades */}
           <div
             className="absolute inset-y-0 left-0 z-10 w-[12%]"
@@ -119,7 +133,7 @@ function StationCard({ item, index }: { item: ExperienceItem; index: number }) {
   return (
     <article
       data-station={index}
-      className="h-full w-[34vw] shrink-0 overflow-hidden rounded-2xl border p-6 backdrop-blur-xl will-change-transform"
+      className="no-scrollbar h-full w-[34vw] shrink-0 overflow-y-auto rounded-2xl border p-6 backdrop-blur-xl will-change-transform"
       style={{
         borderColor: 'rgba(255,255,255,0.14)',
         background: 'rgba(8,14,10,0.6)',

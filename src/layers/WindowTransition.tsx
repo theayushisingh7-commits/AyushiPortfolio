@@ -106,7 +106,9 @@ export function WindowTransition() {
         className="absolute inset-0"
         style={{
           visibility: 'hidden',
-          background: `radial-gradient(120% 100% at 50% 45%, ${PALETTES.home.mid}22 0%, transparent 55%), linear-gradient(180deg, #05060c 0%, #0a0d16 55%, #04050a 100%)`,
+          // flat near-black surround (was a radial tint hardcoded to Home's
+          // palette on EVERY transition, whatever the destination was)
+          background: 'linear-gradient(180deg, #05060c 0%, #04050a 100%)',
         }}
       />
       {/* window frame */}

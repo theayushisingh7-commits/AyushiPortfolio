@@ -16,8 +16,9 @@ describe('buildLayout', () => {
   });
 
   it('total height is intro + transitions + scenes', () => {
+    const sceneTotal = SCENES.reduce((sum, s) => sum + s.scrollLengthVh, 0);
     expect(layout.totalHeightPx).toBe(
-      (INTRO_VH + TRANSITION_VH + 7 * 300 + 6 * TRANSITION_VH) * VH,
+      (INTRO_VH + TRANSITION_VH + sceneTotal + 6 * TRANSITION_VH) * VH,
     );
   });
 
@@ -76,6 +77,14 @@ describe('getSegmentAt', () => {
     expect(getSegmentAt(y, layout)).toEqual({ type: 'transition', index: 0, progress: 0.5 });
     const y2 = base + sceneLen(0) + transLen + sceneLen(1) / 2;
     expect(getSegmentAt(y2, layout)).toEqual({ type: 'scene', index: 1, progress: 0.5 });
+  });
+
+  it('last scene reaches progress 1 at max scroll (total - 100vh)', () => {
+    // Regression: raw progress capped at (len-100vh)/len, making every
+    // Contact timeline beat after that unreachable (stamps, end card).
+    const maxScroll = layout.totalHeightPx - 100 * VH;
+    const seg = getSegmentAt(maxScroll, layout);
+    expect(seg).toEqual({ type: 'scene', index: 6, progress: 1 });
   });
 
   it('last scene end clamps to progress 1', () => {
